@@ -1,0 +1,167 @@
+:root {
+  --orange: #D9822B;
+  --orange-d: #B96A1C;
+  --green: #2E9E4F;
+  --green-d: #237A3D;
+  --sky: #6CCBEF;
+  --ink: #3F4142;
+  --muted: #6B6F70;
+  --line: #E4E8E2;
+  --mint: #F1F7F0;
+  --honey: #FBE7C4;
+  --white: #fff;
+  --w: 1380px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--w);
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+/* top bar */
+.topbar {
+  background: var(--green-d);
+  color: #fff;
+  font-size: 14px;
+}
+
+.topbar .wrap {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+/* header */
+header.portman-header,
+header {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.logo img {
+  height: 60px;
+  display: block;
+}
+
+.search {
+  flex: 1;
+  display: flex;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  max-width: 560px;
+}
+
+.search:focus-within {
+  border-color: var(--green);
+}
+
+.search input {
+  flex: 1;
+  border: 0;
+  padding: 12px 22px;
+  font: inherit;
+  outline: 0;
+  min-width: 0;
+}
+
+.search button {
+  background: var(--green);
+  color: #fff;
+  padding: 0 26px;
+  font-weight: 600;
+  border: 0;
+  cursor: pointer;
+}
+
+.search button:hover {
+  background: var(--green-d);
+}
+
+.tools {
+  margin-left: auto;
+  display: flex;
+  gap: 26px;
+  align-items: center;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.tools a:hover,
+.cart-btn:hover {
+  color: var(--orange);
+}
+
+.cart-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  color: inherit;
+}
+
+.cart-btn b {
+  background: var(--orange);
+  color: #fff;
+  border-radius: 999px;
+  min-width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  padding: 0 6px;
+}
+
+nav {
+  border-top: 1px solid var(--line);
+}
+
+nav .wrap {
+  display: flex;
+  gap: 36px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font-family: 'Montserrat', Arial, sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+nav a:hover {
+  color: var(--orange);
+}
+
+nav a.sale {
+  color: var(--orange);
+  margin-left: auto;
+}
+
+@media (max-width: 1000px) {
+  .head {
+    flex-wrap: wrap;
+  }
+
+  .search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  nav .wrap {
+    overflow: auto;
+  }
+}
