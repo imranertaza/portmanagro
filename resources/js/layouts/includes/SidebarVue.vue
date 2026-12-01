@@ -3,7 +3,7 @@
         <!-- Brand Logo -->
         <router-link :to="{ name: 'Dashboard' }" class="brand-link">
             <img :src="adminLogo" alt="Store Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
-            <span class="brand-text font-weight-light">AIRE Control</span>
+            <span class="brand-text font-weight-light">Portman Agro</span>
         </router-link>
 
         <!-- Sidebar -->
@@ -347,35 +347,35 @@
 
                     <!-- Frontend (Sliders & Sections) -->
                     <li class="nav-item"
-                        v-if="authStore.hasPermission('view-sliders') || authStore.hasPermission('view-sections')"
+                        v-if="authStore.hasPermission('manage-frontend')"
                         :class="{ 'menu-open': isOpen('frontend') }">
                         <a href="#" class="nav-link" @click.prevent="toggle('frontend')">
                             <i class="nav-icon fas fa-desktop"></i>
                             <p>Appearance <i class="fas fa-angle-left right"></i></p>
                         </a>
                         <ul class="nav nav-treeview" v-show="isOpen('frontend')">
-                            <li class="nav-item" v-if="authStore.hasPermission('view-sliders')">
+                            <li class="nav-item" v-if="authStore.hasPermission('manage-frontend')">
                                 <router-link :to="{ name: 'Sliders' }" class="nav-link"
                                     :class="{ active: ['Sliders', 'CreateSlider', 'UpdateSlider', 'ShowSlider'].includes($route.name) }">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Sliders & Ads</p>
                                 </router-link>
                             </li>
-                            <li class="nav-item" v-if="authStore.hasPermission('view-sections')">
+                            <li class="nav-item" v-if="authStore.hasPermission('manage-frontend')">
                                 <router-link :to="{ name: 'HomeSections' }" class="nav-link"
                                     :class="{ active: ['HomeSections'].includes($route.name) }">
                                     <i class="far fa-circle nav-icon"></i>
                                     <p>Home Sections</p>
                                 </router-link>
                             </li>
-                            <li class="nav-item" v-if="authStore.hasPermission('view-sections')">
-                                <router-link :to="{ name: 'TestimonialsSection' }" class="nav-link"
-                                    :class="{ active: ['TestimonialsSection'].includes($route.name) }">
+                            <li class="nav-item" v-if="authStore.hasPermission('manage-frontend')">
+                                <router-link :to="{ name: 'CustomerTestimonials' }" class="nav-link"
+                                    :class="{ active: ['CustomerTestimonials', 'TestimonialsSection'].includes($route.name) }">
                                     <i class="far fa-circle nav-icon"></i>
-                                    <p>Client Testimonials</p>
+                                    <p>Customer Testimonials</p>
                                 </router-link>
                             </li>
-                            <li class="nav-item" v-if="authStore.hasPermission('view-sections')">
+                            <li class="nav-item" v-if="authStore.hasPermission('manage-frontend')">
                                 <router-link :to="{ name: 'Section' }" class="nav-link"
                                     :class="{ active: ['Section', 'CreateSection', 'UpdateSection', 'ShowSection'].includes($route.name) }">
                                     <i class="far fa-circle nav-icon"></i>
@@ -553,6 +553,8 @@ const openParentMenus = () => {
         'ShowSlider': ['frontend'],
         'UpdateSlider': ['frontend'],
         'HomeSections': ['frontend'],
+        'CustomerTestimonials': ['frontend'],
+        'TestimonialsSection': ['frontend'],
         'Section': ['frontend'],
         'CreateSection': ['frontend'],
         'ShowSection': ['frontend'],

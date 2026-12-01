@@ -1,5 +1,5 @@
 @extends('themes.default.layouts.master')
-@section('title', 'My Favorites | Aire')
+@section('title', 'My Favorites | Portman Agro')
 
 @push('styles')
     <link href="{{ theme_asset('css/product-filter.css') }}" rel="stylesheet">

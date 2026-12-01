@@ -4,16 +4,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Aire | Indoor Air Quality Solutions')</title>
-    <meta name="description" content="@yield('meta_description', 'Aire Industries delivers cutting-edge indoor air quality solutions for residential, commercial, healthcare, and industrial environments.')">
-    @if (trim($__env->yieldContent('meta_keywords')))
-        <meta name="keywords" content="@yield('meta_keywords')">
-    @endif
+    @php
+        $masterSeoSettings = \App\Models\Setting::allCached();
+        $masterSiteName = trim((string) ($masterSeoSettings['brand_name'] ?? 'Portman Agro')) ?: 'Portman Agro';
+        $masterGlobalTitle = trim((string) ($masterSeoSettings['meta_title'] ?? ''));
+        $masterGlobalDescription = trim((string) ($masterSeoSettings['meta_description'] ?? ''));
+        $masterGlobalKeywords = trim((string) ($masterSeoSettings['meta_keyword'] ?? ''));
+
+        $yieldedTitle = html_entity_decode(trim((string) $__env->yieldContent('title')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $yieldedDescription = html_entity_decode(trim((string) $__env->yieldContent('meta_description')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $yieldedKeywords = html_entity_decode(trim((string) $__env->yieldContent('meta_keywords')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        $resolvedMasterTitle = $yieldedTitle !== ''
+            ? $yieldedTitle
+            : ($masterGlobalTitle !== '' ? $masterGlobalTitle : "{$masterSiteName} | Natural & Healthy Foods");
+        $resolvedMasterDescription = $yieldedDescription !== '' ? $yieldedDescription : $masterGlobalDescription;
+        $resolvedMasterKeywords = $yieldedKeywords !== '' ? $yieldedKeywords : $masterGlobalKeywords;
+        $resolvedOgDescription = $resolvedMasterDescription !== ''
+            ? $resolvedMasterDescription
+            : "{$masterSiteName} delivers natural honey, fresh nuts, and wholesome pantry staples grown and packed with care.";
+    @endphp
+    @include('themes.default.partials.seo_meta', [
+        'seoTitle' => $resolvedMasterTitle,
+        'seoDescription' => $resolvedMasterDescription,
+        'seoKeywords' => $resolvedMasterKeywords,
+    ])
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="@yield('title', 'Aire | Indoor Air Quality Solutions')">
-    <meta property="og:description" content="@yield('meta_description', 'Cutting-edge indoor air quality solutions for residential, commercial, healthcare, and industrial environments.')">
+    <meta property="og:title" content="{{ $resolvedMasterTitle }}">
+    <meta property="og:description" content="{{ $resolvedOgDescription }}">
     <meta property="og:image" content="@yield('og_image', theme_asset('img/logo.png'))">
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:url" content="@yield('canonical_url', url()->current())">

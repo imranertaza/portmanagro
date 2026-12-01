@@ -12,11 +12,11 @@
                 <a href="{{ route('home') }}" class="brand-logo d-flex align-items-center text-decoration-none text-dark">
                     @if (!empty($settings['store_logo']) && !str_contains($settings['store_logo'], 'placehold.co'))
                         <img src="{{ getImageUrl($settings['store_logo']) }}" height="28"
-                            alt="{{ $settings['brand_name'] ?? 'AIRE' }} logo" class="img-fluid logo-header-img"
+                            alt="{{ $settings['brand_name'] ?? 'Portman Agro' }} logo" class="img-fluid logo-header-img"
                             style="max-height: 36px;">
                     @else
                         <img src="{{ theme_asset('img/logo.png') }}" height="28"
-                            alt="{{ $settings['brand_name'] ?? 'AIRE' }} logo" class="img-fluid logo-header-img">
+                            alt="{{ $settings['brand_name'] ?? 'Portman Agro' }} logo" class="img-fluid logo-header-img">
                     @endif
                 </a>
                 <!-- Mobile Menu Toggle -->
@@ -203,10 +203,10 @@
         <a href="{{ route('home') }}" class="brand-logo d-flex align-items-center text-decoration-none">
             @if (!empty($settings['store_logo']) && !str_contains($settings['store_logo'], 'placehold.co'))
                 <img src="{{ getImageUrl($settings['store_logo']) }}"
-                    alt="{{ $settings['brand_name'] ?? 'AIRE' }} logo" class="logo-header-img"
+                    alt="{{ $settings['brand_name'] ?? 'Portman Agro' }} logo" class="logo-header-img"
                     style="max-height: 32px;">
             @else
-                <img src="{{ theme_asset('img/logo.png') }}" alt="{{ $settings['brand_name'] ?? 'AIRE' }} logo"
+                <img src="{{ theme_asset('img/logo.png') }}" alt="{{ $settings['brand_name'] ?? 'Portman Agro' }} logo"
                     class="logo-header-img">
             @endif
         </a>

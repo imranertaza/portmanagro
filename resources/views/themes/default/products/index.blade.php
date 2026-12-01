@@ -1,6 +1,6 @@
 @extends('themes.default.layouts.master')
 
-@section('title', 'Aire | Products')
+@section('title', 'Portman Agro | Products')
 
 @push('styles')
     <link rel="stylesheet" href="{{ theme_asset('css/product.css') }}">
@@ -223,10 +223,10 @@
                         <div class="col-md-6">
                             <div class="solution-card">
                                 <img class="card-img-bg" src="{{ theme_asset('img/apartments.jpg') }}"
-                                    alt="AIRE Dashboard Platform">
+                                    alt="Portman Agro Platform">
                                 <div class="card-gradient-overlay"></div>
                                 <div class="card-content">
-                                    <h3 class="card-title mb-4 fs-24">AIRE Dashboard Platform</h3>
+                                    <h3 class="card-title mb-4 fs-24">Portman Agro Platform</h3>
                                     <ul class="list-unstyled mb-4 card-spec-list">
                                         <li>Real-time Visualisation</li>
                                         <li>Historical Trend Analysis</li>
@@ -246,7 +246,7 @@
                     <h2 class="section-title title-1">Accessories &amp; Parts
                     </h2>
                     <p class="section-subtitle mt-3 mb-4 pb-2 text-muted fs-16 lh-base">
-                        Genuine AIRE filters, replacement modules, and precision components engineered for optimal
+                        Genuine Portman Agro products and natural selections crafted for quality
                         system performance and longevity.
                     </p>
                     <div class="row g-4">
@@ -300,10 +300,10 @@
                         <div class="col-md-6">
                             <div class="solution-card">
                                 <img class="card-img-bg" src="{{ theme_asset('img/apartments.jpg') }}"
-                                    alt="AIRE Smart App">
+                                    alt="Portman Agro App">
                                 <div class="card-gradient-overlay"></div>
                                 <div class="card-content">
-                                    <h3 class="card-title mb-4 fs-24">AIRE Smart App</h3>
+                                    <h3 class="card-title mb-4 fs-24">Portman Agro App</h3>
                                     <ul class="list-unstyled mb-4 card-spec-list">
                                         <li>iOS &amp; Android Control</li>
                                         <li>Remote Scheduling</li>
@@ -356,7 +356,7 @@
                                 <div class="featured-content pb-5">
                                     <h3 class="mb-2">The Future of Pure Living</h3>
                                     <p class="text-muted mb-2 lh-base">Experience the pinnacle of air technology
-                                        seamlessly integrated into your architectural vision. The AIRE Pro series</p>
+                                        seamlessly integrated into your daily routine. The Portman Agro selection</p>
                                     <button class="btn btn-primary w-100 fw-bold shadow-sm featured-btn">VIEW
                                         PRODUCTS</button>
                                 </div>
@@ -373,7 +373,7 @@
                                 <div class="featured-content pb-5">
                                     <h3 class="mb-2">Smart Climate Control</h3>
                                     <p class="text-muted mb-2 lh-base">Control your entire home's air quality directly
-                                        from your smartphone with our new AIRE IoT integration. Pure air, instantly.</p>
+                                        from your smartphone with our Portman Agro platform. Pure quality, instantly.</p>
                                     <button class="btn btn-primary w-100 fw-bold shadow-sm featured-btn">LEARN
                                         MORE</button>
                                 </div>

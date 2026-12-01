@@ -8,6 +8,12 @@ class MenuItem extends Model
 {
     protected $guarded = ['id'];
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => Menu::clearHeaderCache());
+        static::deleted(fn () => Menu::clearHeaderCache());
+    }
+
     public function menu()
     {
         return $this->belongsTo(Menu::class, 'menu_id');
@@ -16,6 +22,15 @@ class MenuItem extends Model
     {
         return $this->hasMany(MenuItem::class, 'parent_id')
             ->with('children')->orderBy('order'); // recursion
+    }
+
+    public function enabledChildren()
+    {
+        return $this->hasMany(MenuItem::class, 'parent_id')
+            ->where('enabled', 1)
+            ->with(['page', 'category', 'enabledChildren'])
+            ->orderBy('order')
+            ->orderBy('id');
     }
 
     public function parent()

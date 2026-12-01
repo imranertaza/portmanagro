@@ -32,27 +32,66 @@ class ZoneShippingService
     }
 
     /**
-     * Calculate Zone Based Shipping (Inside Dhaka vs Outside Dhaka matching cCart reference).
+     * Calculate Zone Based Shipping (Inside Dhaka vs Outside Dhaka or configured zone setting ID).
      */
-    public function calculateShipping($cityId = null): float
+    public function calculateShipping($zoneOrCityId = null): float
     {
         $cart = session()->get('cart', []);
         if (empty($cart)) {
             return 0.00;
         }
 
-        if (empty($cityId)) {
+        if (empty($zoneOrCityId)) {
             return (float) $this->outDhakaPrice;
         }
 
-        $zoneObj = Zone::where('id', $cityId)->orWhere('name', $cityId)->first();
-        $cityName = $zoneObj ? strtolower($zoneObj->name) : strtolower((string)$cityId);
+        // 1. Check if zoneOrCityId corresponds to an actual ShippingSetting record
+        $shippingMethod = ShippingMethod::where('code', 'zone')->first();
+        $methodId = $shippingMethod ? $shippingMethod->id : null;
+
+        if ($methodId && (is_numeric($zoneOrCityId) || is_string($zoneOrCityId))) {
+            $setting = ShippingSetting::where('shipping_method_id', $methodId)
+                ->where(function ($q) use ($zoneOrCityId) {
+                    if (is_numeric($zoneOrCityId)) {
+                        $q->where('id', (int) $zoneOrCityId);
+                    } else {
+                        $q->where('label', $zoneOrCityId)->orWhere('title', $zoneOrCityId);
+                    }
+                })->first();
+
+            if ($setting) {
+                if ($setting->label === 'in_dhaka') {
+                    return (float) $this->inDhakaPrice;
+                }
+                if ($setting->label === 'out_dhaka') {
+                    return (float) $this->outDhakaPrice;
+                }
+                return (float) $setting->value;
+            }
+        }
+
+        // 2. Check if city/district is Dhaka or match via Zone model
+        $zoneObj = Zone::where('id', $zoneOrCityId)->orWhere('name', $zoneOrCityId)->first();
+        $cityName = $zoneObj ? strtolower($zoneObj->name) : strtolower((string) $zoneOrCityId);
 
         // Check if city/district is Dhaka (Inside Dhaka vs Outside Dhaka - cCart Reference)
-        if ($cityId == 322 || str_contains($cityName, 'dhaka')) {
+        if ($zoneOrCityId == 322 || str_contains($cityName, 'dhaka')) {
             return (float) $this->inDhakaPrice;
         }
 
         return (float) $this->outDhakaPrice;
+    }
+
+    /**
+     * Retrieve all configured zones for Zone Based Shipping.
+     */
+    public function getConfiguredZones()
+    {
+        $shippingMethod = ShippingMethod::where('code', 'zone')->first();
+        if (!$shippingMethod) {
+            return collect();
+        }
+
+        return ShippingSetting::where('shipping_method_id', $shippingMethod->id)->get();
     }
 }

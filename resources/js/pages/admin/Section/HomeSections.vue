@@ -408,7 +408,7 @@ const metaRegistry = {
     badge: 'Best Sellers Showcase',
     color: 'warning',
     icon: 'fas fa-star',
-    description: 'Top-selling AIRE air purifiers selected directly from product catalog.'
+    description: 'Top-selling Portman Agro products selected directly from product catalog.'
   },
   'home_lifestyle': {
     title: 'Designed for Real Life',
@@ -425,7 +425,7 @@ const metaRegistry = {
     description: 'Latest purifiers and new technology releases featured on the homepage.'
   },
   'why_choose_aire': {
-    title: 'Why Choose AIRE?',
+    title: 'Why Choose Portman Agro?',
     badge: 'GSAP Pinned Deck',
     color: 'dark',
     icon: 'fas fa-columns',

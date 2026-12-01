@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
+use App\Models\Menu;
 use App\Models\MenuItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -169,6 +170,8 @@ class MenuItemController extends Controller
                     ]);
             }
         });
+
+        Menu::clearHeaderCache();
 
         return ApiResponse::success(null, 'Menu items reordered successfully');
     }

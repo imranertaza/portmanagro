@@ -232,9 +232,6 @@ class ImageService
         }
 
         if (preg_match('/^https?:\/\//i', $path)) {
-            if (str_contains($path, 'placehold.co') || str_contains($path, 'placeholder')) {
-                return static::getFallbackUrl();
-            }
             return $path;
         }
 
@@ -244,14 +241,17 @@ class ImageService
         }
 
         if (str_starts_with($normalized, 'storage/')) {
-            return asset($normalized);
+            $sub = substr($normalized, 8);
+            if (file_exists(public_path('storage/' . $sub)) || Storage::disk('public')->exists($sub)) {
+                return asset($normalized);
+            }
         }
 
         if (Storage::disk('public')->exists($normalized) || file_exists(public_path('storage/' . $normalized))) {
             return asset('storage/' . $normalized);
         }
 
-        return asset($normalized);
+        return static::getFallbackUrl();
     }
 
     /**

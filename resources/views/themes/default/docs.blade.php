@@ -1,6 +1,6 @@
 @extends('themes.default.layouts.master')
 
-@section('title', 'Documentation & Resources | Aire')
+@section('title', 'Documentation & Resources | Portman Agro')
 
 @section('content')
     <div class="container main-container py-5">
@@ -39,9 +39,9 @@
             </div>
             <div class="col-lg-9">
                 <div class="card border-0 shadow-sm p-4 rounded-3">
-                    <h2 id="getting-started" class="fw-bold h4 mb-3">Getting Started with AIRE Systems</h2>
+                    <h2 id="getting-started" class="fw-bold h4 mb-3">Getting Started with Portman Agro</h2>
                     <p class="text-secondary fs-15 mb-4">
-                        Welcome to the AIRE technical documentation library. Here you will find installation manuals,
+                        Welcome to the Portman Agro documentation library. Here you will find product guides,
                         maintenance schedules, filter replacement guides, and smart IoT API specifications.
                     </p>
                     <hr>

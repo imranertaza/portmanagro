@@ -1,6 +1,6 @@
 @extends('themes.default.layouts.master')
 
-@section('title', 'My Profile | Aire')
+@section('title', 'My Profile | Portman Agro')
 
 @section('content')
     <main class="py-5 bg-light-subtle min-vh-100">

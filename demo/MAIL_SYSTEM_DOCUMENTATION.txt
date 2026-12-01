@@ -1,0 +1,195 @@
+================================================================================
+AIRE E-COMMERCE - MAIL & NOTIFICATION SYSTEM ARCHITECTURE & DEVELOPER GUIDE
+================================================================================
+Target Audience: Backend Developers / Fullstack Developers
+Framework: Laravel 11.x (PHP 8.2+)
+Architecture: Event-Driven, Queue-Based, Service-Oriented, Dynamic Runtime SMTP
+Date of Documentation: November 2026
+
+--------------------------------------------------------------------------------
+1. ARCHITECTURAL OVERVIEW
+--------------------------------------------------------------------------------
+The email system in this application is designed around SOLID and DRY principles:
+- Non-blocking User Experience: Emails are processed asynchronously via Laravel Queues 
+  (using the database queue driver). When a customer completes checkout, the response 
+  is returned immediately without waiting for SMTP handshakes.
+- Event-Driven Decoupling: Controllers and business services do not send emails 
+  directly. Instead, domain events (e.g., OrderPlaced, OrderStatusUpdated) are dispatched.
+- Dynamic Runtime SMTP Configuration: Instead of relying strictly on hardcoded `.env` 
+  values, the system dynamically reads live SMTP credentials configured by administrators 
+  in the database `settings` table at the exact moment a mail is sent.
+
+--------------------------------------------------------------------------------
+2. ORDER PLACEMENT EMAIL LIFECYCLE (STEP-BY-STEP)
+--------------------------------------------------------------------------------
+
+[Step 1: Customer Submits Checkout]
+  - Endpoint: POST /checkout (Route name: `checkout.post`)
+  - Controller: `app/Http/Controllers/CheckoutController.php` (method: `postCheckout`)
+  - The controller receives validated `CheckoutRequest` and delegates order processing 
+    to `OrderCreationService`.
+
+[Step 2: Order Creation & Event Dispatch]
+  - File: `app/Services/Order/OrderCreationService.php` (method: `createFromCheckout`)
+  - Execution:
+    1. Synchronizes and validates cart items, quantities, and pricing.
+    2. Opens a database transaction: saves `Order`, `OrderItem`, and `OrderOption` records, 
+       and decrements product stock with pessimistic locking (`lockForUpdate`).
+    3. Clears customer cart and increments coupon usage if applied.
+    4. Dispatches the event:
+         OrderPlaced::dispatch($order);
+
+[Step 3: Event Capture & Asynchronous Queuing]
+  - Event: `app/Events/OrderPlaced.php`
+  - Listener: `app/Listeners/SendOrderPlacedNotification.php`
+  - Configuration: The listener implements `Illuminate\Contracts\Queue\ShouldQueue`.
+  - Behavior: When `OrderPlaced` is fired, Laravel automatically discovers the listener 
+    and pushes a new job to the `jobs` database table. The HTTP response immediately 
+    returns to the customer with order success details.
+
+[Step 4: Queue Execution & Mail Service Delegation]
+  - Worker: `php artisan queue:work` picks up the job.
+  - Listener Execution: `SendOrderPlacedNotification::handle(OrderPlaced $event)` calls:
+      $this->mailService->sendOrderConfirmation($event->order);
+  - Service: `app/Services/Mail/OrderMailService.php`
+
+[Step 5: Dynamic SMTP Loading via Service Provider]
+  - File: `app/Providers/AppServiceProvider.php` (lines ~50-72)
+  - Mechanism: When Laravel resolves `mail.manager`, a resolver hook checks the `settings` 
+    table in the database. If `mail_protocol === 'smtp'` and `smtp_host` is configured:
+      * config('mail.mailers.smtp.host')       <= Setting::get('smtp_host')
+      * config('mail.mailers.smtp.port')       <= Setting::get('smtp_port')
+      * config('mail.mailers.smtp.username')   <= Setting::get('smtp_username')
+      * config('mail.mailers.smtp.password')   <= Setting::get('smtp_password')
+      * config('mail.mailers.smtp.encryption') <= Setting::get('smtp_crypto') (ssl/tls)
+      * config('mail.from.address')            <= Setting::get('send_from') / mail_address
+      * config('mail.from.name')               <= Setting::get('brand_name') / store_name
+
+[Step 6: Dual Email Delivery]
+  Inside `OrderMailService::sendOrderConfirmation($order)`:
+  1. Customer Confirmation Mail:
+     - Recipient: `$order->email` (fallback: `$order->payment_email`)
+     - Class: `new OrderPlacedMail($order, false)`
+     - Subject: "Order Confirmation - Order #{id} - {StoreName}"
+  2. Store Admin Notification Mail:
+     - Recipient: `Setting::get('mail_address')` / `Setting::get('email')`
+     - Class: `new OrderPlacedMail($order, true)`
+     - Subject: "[New Order] Order #{id} placed by {CustomerName} - {StoreName}"
+
+[Step 7: Blade Rendering & Delivery]
+  - Mailable: `app/Mail/OrderPlacedMail.php`
+  - Template: `resources/views/emails/order-placed.blade.php`
+  - Content: Clean responsive HTML email displaying complete order breakdown, order ID, 
+    date, line items (image, name, SKU, price, quantity), shipping details, payment method, 
+    and store branding.
+
+--------------------------------------------------------------------------------
+3. OTHER MAIL FLOWS IN THE SYSTEM
+--------------------------------------------------------------------------------
+
+A. Order Status Updates:
+  - Event: `app/Events/OrderStatusUpdated.php`
+  - Listener: `app/Listeners/SendOrderStatusUpdateNotification.php` (queued)
+  - Service: `OrderMailService::sendOrderStatusUpdate($order, $statusName, $comment)`
+  - Mailable: `app/Mail/OrderStatusUpdatedMail.php`
+  - Template: `resources/views/emails/order-status-updated.blade.php`
+  - Purpose: Notifies customer whenever their order status changes (e.g. Processing, Shipped, Delivered).
+
+B. Contact Inquiry Form:
+  - Mailable: `app/Mail/ContactInquiryMail.php`
+  - Template: `resources/views/emails/contact-inquiry.blade.php`
+  - Purpose: Forwards messages submitted through the frontend contact page to the store admin.
+
+C. Customer Password Reset:
+  - Mailable: `app/Mail/CustomerResetPasswordMail.php`
+  - Template: `resources/views/emails/customer-reset-password.blade.php`
+  - Purpose: Sends secure password reset tokens to registered customer accounts.
+
+--------------------------------------------------------------------------------
+4. COMPLETE FILE DIRECTORY & MAPPING
+--------------------------------------------------------------------------------
+
+Controllers & Services:
+  - `app/Http/Controllers/CheckoutController.php`           -> Handles HTTP checkout request
+  - `app/Services/Order/OrderCreationService.php`          -> Core order transaction & event dispatch
+  - `app/Services/Mail/OrderMailService.php`               -> High-level mail sending orchestrator
+
+Events:
+  - `app/Events/OrderPlaced.php`                           -> Dispatched when order is placed
+  - `app/Events/OrderStatusUpdated.php`                    -> Dispatched when order status changes
+
+Listeners (Queued):
+  - `app/Listeners/SendOrderPlacedNotification.php`        -> Handles OrderPlaced event
+  - `app/Listeners/SendOrderStatusUpdateNotification.php`  -> Handles OrderStatusUpdated event
+
+Mailables:
+  - `app/Mail/OrderPlacedMail.php`                         -> Customer/Admin order receipt
+  - `app/Mail/OrderStatusUpdatedMail.php`                  -> Status update notification
+  - `app/Mail/ContactInquiryMail.php`                      -> Contact us message
+  - `app/Mail/CustomerResetPasswordMail.php`               -> Password recovery
+
+Email Views (Blade Templates):
+  - `resources/views/emails/order-placed.blade.php`
+  - `resources/views/emails/order-status-updated.blade.php`
+  - `resources/views/emails/contact-inquiry.blade.php`
+  - `resources/views/emails/customer-reset-password.blade.php`
+
+Configuration & Providers:
+  - `app/Providers/AppServiceProvider.php`                 -> Dynamic DB-driven SMTP resolver
+  - `config/mail.php`                                      -> Laravel base mail configuration
+  - `config/queue.php`                                     -> Queue connection settings
+  - `.env`                                                 -> QUEUE_CONNECTION=database
+
+--------------------------------------------------------------------------------
+5. DATABASE SETTINGS REQUIRED FOR SMTP
+--------------------------------------------------------------------------------
+The admin panel manages email settings stored in the `settings` database table.
+Key fields read by `AppServiceProvider` and `OrderMailService`:
+  - `mail_protocol`: Must be set to 'smtp' to activate dynamic SMTP.
+  - `smtp_host`: e.g. smtp.gmail.com, mail.domain.com, smtp.mailgun.org
+  - `smtp_port`: e.g. 465 (SSL) or 587 (TLS)
+  - `smtp_username`: SMTP account username or email
+  - `smtp_password`: SMTP password or application-specific password
+  - `smtp_crypto`: 'ssl' or 'tls'
+  - `smtp_timeout`: Timeout in seconds (default 60)
+  - `send_from`: "From" email address shown to recipients
+  - `mail_address`: Primary store admin email for receiving notifications
+  - `brand_name` or `store_name`: Display name shown in email headers
+
+--------------------------------------------------------------------------------
+6. HOW TO RUN & TEST DURING LOCAL DEVELOPMENT
+--------------------------------------------------------------------------------
+
+1. Queue Worker Execution (MANDATORY):
+   Because mail listeners use `implements ShouldQueue`, emails will remain pending 
+   in the `jobs` database table until a worker runs.
+   Start the queue worker in a dedicated terminal:
+     php artisan queue:work
+
+2. Inspecting Queued Jobs:
+   - Check pending jobs: `SELECT * FROM jobs;`
+   - Check failed jobs: `SELECT * FROM failed_jobs;`
+   - Retry failed jobs: `php artisan queue:retry all`
+
+3. Diagnostic SMTP Test via Laravel Tinker:
+   To verify that credentials and delivery work without placing a physical order:
+     php artisan tinker
+     >>> app(\App\Services\Mail\OrderMailService::class)->sendTestEmail('your-email@example.com');
+
+4. Checking Errors & Logs:
+   If an email fails to send, comprehensive exception messages and recipient details 
+   are logged automatically to:
+     `storage/logs/laravel.log`
+   Search for `OrderMailService` or `SendOrderPlacedNotification` in the log.
+
+--------------------------------------------------------------------------------
+7. PRODUCTION DEPLOYMENT CHECKLIST
+--------------------------------------------------------------------------------
+1. Set up a process manager like Supervisor or systemd to keep `queue:work` running 
+   permanently:
+     command=php /path/to/aire/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+2. Ensure database migrations for queues are executed:
+     php artisan migrate
+3. After changing email credentials in admin panel, clear the settings cache:
+     php artisan cache:clear
+================================================================================

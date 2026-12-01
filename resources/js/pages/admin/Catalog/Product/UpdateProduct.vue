@@ -1128,7 +1128,7 @@
                                                     <div class="col-md-4 form-group">
                                                         <label>Model Tag / Badge</label>
                                                         <input type="text" class="form-control" v-model="form.landing_hero_tag"
-                                                            placeholder="e.g. AIRE Pro S1" />
+                                                            placeholder="e.g. Portman Agro Honey" />
                                                     </div>
                                                     <div class="col-md-8 form-group">
                                                         <label>Hero Title / Main Heading</label>
@@ -1602,7 +1602,7 @@ const form = ref({
 
     landing_lifestyle_tag: 'LIFESTYLE',
     landing_lifestyle_title: 'Seamless\nIntegration.',
-    landing_lifestyle_description: 'Designed for your life, not just your air. AIRE Pro S1 harmonizes with modern architectural spaces, becoming an invisible guardian of your wellbeing.',
+    landing_lifestyle_description: 'Designed for your life. Portman Agro harmonizes with your everyday table, becoming a trusted source of natural quality.',
     landing_lifestyle_button_text: 'More Details →',
     landing_lifestyle_button_url: '',
     landing_lifestyle_image: '',
@@ -1656,7 +1656,7 @@ const form = ref({
             items: [
                 { label: 'Wireless', value: 'Wi-Fi 6 & Bluetooth 5.2' },
                 { label: 'Smart Home', value: 'HomeKit, Alexa, Google' },
-                { label: 'AIRE App', value: 'Full Remote Control' }
+                { label: 'Portman Agro', value: 'Full Customer Support' }
             ]
         }
     ]
@@ -2001,7 +2001,7 @@ onMounted(async () => {
             }
         } else {
             form.value.landing_enabled = false;
-            form.value.landing_hero_tag = p.model || 'AIRE Pro S1';
+            form.value.landing_hero_tag = p.model || 'Portman Agro';
             form.value.landing_hero_title = p.name || 'Atmospheric Mastery.';
             form.value.landing_hero_description = p.description ? p.description.description : '';
         }

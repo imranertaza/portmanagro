@@ -1,6 +1,6 @@
 @extends('themes.default.layouts.master')
 
-@section('title', 'Invoice #' . ($order->invoice_no ?: $order->id) . ' | ' . ($settings['brand_name'] ?? 'Aire'))
+@section('title', 'Invoice #' . ($order->invoice_no ?: $order->id) . ' | ' . ($settings['brand_name'] ?? 'Portman Agro'))
 
 @section('content')
     <main class="py-5 bg-light-subtle">
@@ -30,11 +30,11 @@
                                                         @if (!empty($settings['store_logo']))
                                                             <img src="{{ getImageUrl($settings['store_logo']) }}"
                                                                 width="140"
-                                                                alt="{{ $settings['brand_name'] ?? 'Aire Logo' }}"
+                                                                alt="{{ $settings['brand_name'] ?? 'Portman Agro Logo' }}"
                                                                 style="max-height: 50px; object-fit: contain;">
                                                         @else
                                                             <span
-                                                                class="fs-22 fw-bold text-dark">{{ $settings['brand_name'] ?? 'Aire' }}</span>
+                                                                class="fs-22 fw-bold text-dark">{{ $settings['brand_name'] ?? 'Portman Agro' }}</span>
                                                         @endif
                                                     </div>
                                                     @if (!empty($settings['address']))
@@ -409,10 +409,10 @@
                                             {{-- Invoice Footer Note --}}
                                             <div class="border-top pt-4 text-center text-muted fs-13 invoice-avoid-break">
                                                 <p class="mb-1 fw-semibold text-dark">Thank you for shopping with
-                                                    {{ $settings['brand_name'] ?? 'Aire' }}!</p>
+                                                    {{ $settings['brand_name'] ?? 'Portman Agro' }}!</p>
                                                 <p class="mb-0 fs-12">
                                                     If you have any questions regarding this invoice, please contact us at
-                                                    <strong>{{ $settings['email'] ?? 'support@aire.com' }}</strong>
+                                                    <strong>{{ $settings['email'] ?? 'info@portmanagro.com' }}</strong>
                                                     @if (!empty($settings['phone']))
                                                         or call
                                                         <strong>{{ $settings['phone'] }}</strong>

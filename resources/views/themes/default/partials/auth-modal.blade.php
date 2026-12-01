@@ -11,7 +11,7 @@
                 <!-- Header -->
                 <div class="text-center mb-4">
                     <a href="{{ route('home') }}" class="d-inline-block mb-3 text-decoration-none">
-                        <img src="{{ theme_asset('img/logo.png') }}" alt="AIRE Logo" class="auth-modal-logo"
+                        <img src="{{ theme_asset('img/logo.png') }}" alt="Portman Agro Logo" class="auth-modal-logo"
                             style="max-height: 42px;">
                     </a>
                     <h2 class="auth-modal-title fs-20 fw-bold text-dark mb-1" id="authModalLabel">Systems Authentication

@@ -312,7 +312,7 @@
         <!-- Invoice Header -->
         <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
             <div>
-                <h2 class="font-weight-bold text-primary mb-1">C-CART STORE</h2>
+                <h2 class="font-weight-bold text-primary mb-1">PORT MANAGRO</h2>
                 <p class="text-muted mb-0 small">123 Business Road, Suite 100<br/>Dhaka, Bangladesh<br/>Phone: +880123456789</p>
             </div>
             <div class="text-right">

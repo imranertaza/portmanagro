@@ -159,7 +159,7 @@
                         'id' => 5,
                         'badge' => 'Home',
                         'image' => theme_asset('img/Air-Purify.png'),
-                        'name' => 'AIRE Pro S1 (Snow)',
+                        'name' => 'Portman Agro Product',
                         'category' => 'ENTERPRISE FILTRATION',
                         'price' => 550,
                         'url' => route('products.index'),
@@ -168,7 +168,7 @@
                         'id' => 6,
                         'badge' => 'Home',
                         'image' => theme_asset('img/Air-Purify.png'),
-                        'name' => 'AIRE Pro S1 (Snow)',
+                        'name' => 'Portman Agro Product',
                         'category' => 'ENTERPRISE FILTRATION',
                         'price' => 550,
                         'url' => route('products.index'),
@@ -177,7 +177,7 @@
                         'id' => 7,
                         'badge' => 'Home',
                         'image' => theme_asset('img/Air-Purify.png'),
-                        'name' => 'AIRE Pro S1 (Snow)',
+                        'name' => 'Portman Agro Product',
                         'category' => 'ENTERPRISE FILTRATION',
                         'price' => 550,
                         'url' => route('products.index'),
@@ -186,7 +186,7 @@
                         'id' => 8,
                         'badge' => 'Home',
                         'image' => theme_asset('img/Air-Purify.png'),
-                        'name' => 'AIRE Pro S1 (Snow)',
+                        'name' => 'Portman Agro Product',
                         'category' => 'ENTERPRISE FILTRATION',
                         'price' => 550,
                         'url' => route('products.index'),
@@ -328,7 +328,7 @@
                         'id' => 5,
                         'badge' => 'Home',
                         'image' => theme_asset('img/Air-Purify.png'),
-                        'name' => 'AIRE Pro S1 (Snow)',
+                        'name' => 'Portman Agro Product',
                         'category' => 'ENTERPRISE FILTRATION',
                         'price' => 550,
                         'url' => route('products.index'),
@@ -337,7 +337,7 @@
                         'id' => 6,
                         'badge' => 'Home',
                         'image' => theme_asset('img/Air-Purify.png'),
-                        'name' => 'AIRE Pro S1 (Snow)',
+                        'name' => 'Portman Agro Product',
                         'category' => 'ENTERPRISE FILTRATION',
                         'price' => 550,
                         'url' => route('products.index'),
@@ -346,7 +346,7 @@
                         'id' => 7,
                         'badge' => 'Home',
                         'image' => theme_asset('img/Air-Purify.png'),
-                        'name' => 'AIRE Pro S1 (Snow)',
+                        'name' => 'Portman Agro Product',
                         'category' => 'ENTERPRISE FILTRATION',
                         'price' => 550,
                         'url' => route('products.index'),
@@ -375,7 +375,7 @@
             </div>
         </section>
         <!-- Center Content Feed (col-lg-6) -->
-        <!-- Section: Why Choose AIRE? (GSAP ScrollTrigger Pinned Deck Animation) -->
+        <!-- Section: Why Choose Portman Agro? (GSAP ScrollTrigger Pinned Deck Animation) -->
         @php
             $whyChooseSection = getSection('why_choose_aire');
             $cardsList = $whyChooseSection['cards'] ?? [];
@@ -386,7 +386,7 @@
                 <div class="stacked-cards-sticky-pin">
                     <div class="why-choose-stacked__header">
                         <h2 class="why-choose-stacked__title home-lifestyle__title">
-                            {{ $whyChooseSection['title'] ?? 'Why Choose AIRE?' }}</h2>
+                            {{ $whyChooseSection['title'] ?? 'Why Choose Portman Agro?' }}</h2>
                         @if (!empty($whyChooseSection['subtitle']))
                             <span
                                 class="why-choose-stacked__subtitle home-lifestyle__subtitle">{{ $whyChooseSection['subtitle'] }}</span>
@@ -441,7 +441,7 @@
                         'id' => 8,
                         'badge' => 'Home',
                         'image' => theme_asset('img/Air-Purify.png'),
-                        'name' => 'AIRE Pro S1 (Snow)',
+                        'name' => 'Portman Agro Product',
                         'category' => 'ENTERPRISE FILTRATION',
                         'price' => 550,
                         'url' => route('products.index'),
@@ -450,7 +450,7 @@
                         'id' => 9,
                         'badge' => 'Home',
                         'image' => theme_asset('img/Air-Purify.png'),
-                        'name' => 'AIRE Pro S1 (Snow)',
+                        'name' => 'Portman Agro Product',
                         'category' => 'ENTERPRISE FILTRATION',
                         'price' => 550,
                         'url' => route('products.index'),
@@ -484,7 +484,7 @@
             $videoSection = getSection('home_video') ?? (getSection('video') ?? []);
             $videoTitle = !empty($videoSection['title'])
                 ? $videoSection['title']
-                : 'AIRE Pro S1 — Engineering Architecture & Air Purification';
+                : 'Portman Agro — Natural Quality & Purity';
             $videoPoster = getImageUrl(
                 !empty($videoSection['image']) ? $videoSection['image'] : 'home/video_thumb.png',
             );
@@ -616,7 +616,7 @@
                         [
                             'question' => 'Does the mask support Bluetooth connectivity?',
                             'answer' =>
-                                'Yes, it connects to the AIRE app via Bluetooth 5.2 for real-time air quality monitoring, filter healthtracking, and firmware updates.',
+                                'You can track your orders and product updates directly through Portman Agro.',
                         ],
                         [
                             'question' => 'What is the battery life of the active sensors?',

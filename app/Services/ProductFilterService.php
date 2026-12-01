@@ -842,7 +842,7 @@ class ProductFilterService
             'id'                => $p->id,
             'name'              => $p->name,
             'model'             => $p->model ?? '',
-            'brand'             => $p->brand->name ?? 'AIRE',
+            'brand'             => $p->brand->name ?? 'Portman Agro',
             'price'             => number_format((float) ($p->price ?? 0), 2),
             'raw_price'         => (float) ($p->price ?? 0),
             'main_image'        => function_exists('getImageUrl') ? getImageUrl($p->main_image) : ($p->main_image ?? ''),

@@ -13,6 +13,8 @@ class Product extends Model
 
     protected $guarded = ['id'];
 
+    protected $appends = ['is_new'];
+
     protected $casts = [
         'price'            => 'decimal:2',
         'weight'           => 'decimal:4',
@@ -238,9 +240,24 @@ class Product extends Model
             : '<span class="badge bg-danger">Inactive</span>';
     }
 
+    public function getIsNewAttribute(): bool
+    {
+        return $this->created_at ? $this->created_at->greaterThanOrEqualTo(now()->subDays(20)->subMinute()) : false;
+    }
+
     public function getMainImageUrlAttribute(): string
     {
-        $raw = !empty($this->main_image) ? $this->main_image : (!empty($this->image) ? $this->image : null);
+        $raw = !empty($this->main_image)
+            ? $this->main_image
+            : (!empty($this->image)
+                ? (is_array($this->image) ? ($this->image[0] ?? null) : trim(explode(',', (string)$this->image)[0]))
+                : null);
+
+        if (empty($raw) && $this->relationLoaded('images') && $this->images->isNotEmpty()) {
+            $firstImg = $this->images->first();
+            $raw = $firstImg->main_image ?? ($firstImg->image ?? null);
+        }
+
         return getImageUrl($raw);
     }
 

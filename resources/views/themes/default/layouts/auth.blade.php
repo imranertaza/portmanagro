@@ -4,7 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Aire | Systems Authentication')</title>
+    @php
+        $yieldedAuthTitle = html_entity_decode(trim((string) $__env->yieldContent('title')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $yieldedAuthDescription = html_entity_decode(trim((string) $__env->yieldContent('meta_description')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $yieldedAuthKeywords = html_entity_decode(trim((string) $__env->yieldContent('meta_keywords')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    @endphp
+    @include('themes.default.partials.seo_meta', [
+        'seoTitle' => $yieldedAuthTitle,
+        'seoDescription' => $yieldedAuthDescription,
+        'seoKeywords' => $yieldedAuthKeywords,
+        'seoPagePrefix' => $yieldedAuthTitle === '' ? 'Account Authentication' : '',
+    ])
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" href="{{ theme_asset('img/favicon.png') }}" type="image/png">
 

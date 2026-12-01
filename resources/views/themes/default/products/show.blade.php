@@ -4,21 +4,21 @@
     $productDesc = $product->description;
     $seoTitle = !empty($productDesc?->meta_title)
         ? $productDesc->meta_title
-        : ($product->name ?? 'Product Details') . ' | AIRE';
+        : ($product->name ?? 'Product Details') . ' | Portman Agro';
 
     $seoDescription = !empty($productDesc?->meta_description)
         ? $productDesc->meta_description
         : (!empty($productDesc?->description)
             ? \Illuminate\Support\Str::limit(strip_tags($productDesc->description), 160)
-            : 'Explore ' . ($product->name ?? 'AIRE product') . ' - advanced clean air solutions and technology.');
+            : 'Explore ' . ($product->name ?? 'Portman Agro product') . ' - natural and healthy food solutions.');
 
     $seoKeywords = $productDesc?->meta_keyword ?? '';
 
     $productImgUrl = getImageUrl($product->main_image ?: ($product->image ?: null));
 
     $canonicalUrl = route('products.detail', $product->slug ?? $product->id);
-    $brandName = $product->brand?->name ?? 'AIRE';
-    $sku = $product->product_code ?? ($product->model ?? 'AIRE-' . $product->id);
+    $brandName = $product->brand?->name ?? 'Portman Agro';
+    $sku = $product->product_code ?? ($product->model ?? 'PA-' . $product->id);
     $currentPrice =
         (float) ($product->special && $product->special->price > 0 ? $product->special->price : $product->price ?? 0);
     $inStock = ($product->quantity ?? 0) > 0;
@@ -78,7 +78,7 @@
             "availability": "{{ $inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }}",
             "seller": {
                 "@type": "Organization",
-                "name": "AIRE"
+                "name": "Portman Agro"
             }
         }
         @if(!empty($product->average_feedback) && $product->average_feedback > 0)
@@ -1511,7 +1511,7 @@
                 <!-- Vertical Scroll Wrapper -->
                 <div class="overflow-y-auto pe-2 product-desc-scroll" data-lenis-prevent>
                     <p class="text-secondary small mb-4 product-desc-text">
-                        {{ $product->description->description ?? 'Engineered for precision and protection. The AIRE Airpro Mask FB2 combines industrial-grade H13 HEPA filtration with intelligent airflow sensors to deliver laboratory-clean air in a sophisticated, ergonomic form factor.' }}
+                        {{ $product->description->description ?? 'Crafted by Portman Agro with natural ingredients and strict quality standards to deliver pure, wholesome goodness.' }}
                     </p>
 
                     <!-- 2x2 Feature Check Cards -->

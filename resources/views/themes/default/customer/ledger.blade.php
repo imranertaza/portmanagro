@@ -1,6 +1,6 @@
 @extends('themes.default.layouts.master')
 
-@section('title', 'Account Ledger | Aire')
+@section('title', 'Account Ledger | Portman Agro')
 
 @section('content')
     <main class="py-5 bg-light-subtle min-vh-100">

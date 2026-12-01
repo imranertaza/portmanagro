@@ -1,6 +1,6 @@
 @extends('themes.default.layouts.master')
 
-@section('title', '404 - Page Not Found | AIRE Precision Solutions')
+@section('title', '404 - Page Not Found | Portman Agro')
 
 @push('styles')
 <style>

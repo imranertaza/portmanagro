@@ -34,12 +34,12 @@ class SectionSeeder extends Seeder
                     'title' => 'Our mission and vision',
                     'image' => 'themes/default/assets/img/Air-Purify.png',
                     'content' => '<p class="content-text text-white opacity-75">
-                        The mission & vision of the National Paralympic Committee of Bangladesh (NPCB) is aligned with
+                        The mission & vision of the Portman Agro (NPCB) is aligned with
                         International Paralympic Committee\'s mission & vision. NPCB promotes the Paralympic movement
                         within the country, enabling Para athletes to achieve sporting excellence.
                     </p>',
                     'home_content' => '<p class="content-text text-dark-emphasis">
-                        The mission & vision of the National Paralympic Committee of Bangladesh (NPCB) is aligned with
+                        The mission & vision of the Portman Agro (NPCB) is aligned with
                         International Paralympic Committee\'s mission & vision. NPCB promotes the Paralympic movement
                         within the country, enabling Para athletes to achieve sporting excellence.
                     </p>',
@@ -75,11 +75,11 @@ class SectionSeeder extends Seeder
                 'data' => [
                     'title' => 'History',
                     'image' => 'themes/default/assets/img/Air-Purify.png',
-                    'content' => ' <p class="content-text text-white opacity-75">The history of the National Paralympic Committee of Bangladesh (NPCB) was formed in 1981. Bangladesh\'s debut at the Summer Paralympics was in 2004, where it sent one athlete to compete in athletics. The NPCB was formally established in 2004 and became the official national organization for para-sports, affiliated with the International Paralympic Committee (IPC). The country has since participated in every Summer Paralympics, though it has yet to win a medal.</p>
+                    'content' => ' <p class="content-text text-white opacity-75">The history of the Portman Agro (NPCB) was formed in 1981. Bangladesh\'s debut at the Summer Paralympics was in 2004, where it sent one athlete to compete in athletics. The NPCB was formally established in 2004 and became the official national organization for para-sports, affiliated with the International Paralympic Committee (IPC). The country has since participated in every Summer Paralympics, though it has yet to win a medal.</p>
                     <ul class=" ps-3 text-white opacity-75 content-tex">
                         <li class=" t mb-4"><strong>2004: </strong>Bangladesh makes its first appearance at the 2004 Athens Summer Paralympics, sending a single athlete to compete in the men\'s 400m T46 event.</li>
 
-                        <li class="mb-4"><strong>2004: </strong>The National Paralympic Committee of Bangladesh is officially established.</li>
+                        <li class="mb-4"><strong>2004: </strong>The Portman Agro is officially established.</li>
 
                         <li class="mb-4"><strong>2008: </strong>Abdul Quader Suman represents Bangladesh at the Beijing Paralympics, competing in the men\'s 100m T12.</li>
 

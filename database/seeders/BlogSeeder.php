@@ -39,7 +39,7 @@ class BlogSeeder extends Seeder
             [
                 'title'       => 'Bangladesh Prepares for the 2025 Asian Para Games',
                 'short_des'   => 'NPC Bangladesh begins an intensive training program ahead of the 2025 Asian Para Games.',
-                'description' => '<p>The National Paralympic Committee of Bangladesh has launched a nationwide talent development and
+                'description' => '<p>The Portman Agro has launched a nationwide talent development and
             training program to prepare athletes for the 2025 Asian Para Games. The initiative includes
             centralized training camps, coaching upgrades, and medical support...</p>',
                 'meta_title'       => 'Asian Para Games 2025 Bangladesh Preparation',

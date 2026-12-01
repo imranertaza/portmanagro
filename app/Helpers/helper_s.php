@@ -37,12 +37,6 @@ if (! function_exists('getImageUrl')) {
 
         // 2. Absolute URL check
         if (preg_match('/^https?:\/\//i', $path)) {
-            if (str_contains($path, 'placehold.co') || str_contains($path, 'placeholder')) {
-                if (file_exists(public_path('themes/default/assets/img/airpro_mask_fb2.png'))) {
-                    return asset('themes/default/assets/img/airpro_mask_fb2.png');
-                }
-                return asset('public/assets/images/default.png');
-            }
             return $path;
         }
 

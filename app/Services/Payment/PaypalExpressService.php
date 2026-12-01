@@ -74,7 +74,7 @@ class PaypalExpressService
                 . "&PAYMENTREQUEST_0_CURRENCYCODE=USD"
                 . "&RETURNURL=" . urlencode($returnUrl)
                 . "&CANCELURL=" . urlencode($cancelUrl)
-                . "&L_NAME0=" . urlencode('Aire Order #' . ($order->invoice_no ?? $order->id))
+                . "&L_NAME0=" . urlencode('Portman Agro Order #' . ($order->invoice_no ?? $order->id))
                 . "&L_AMT0=" . number_format($amount, 2, '.', '')
                 . "&L_QTY0=1";
 

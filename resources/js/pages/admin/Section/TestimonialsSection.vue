@@ -218,7 +218,7 @@ const defaultSlides = [
         role: 'INTERIOR ARCHITECT',
         avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80',
         rating: 5,
-        quote: "The AIRE Pro S1 is not just an air purifier; it's a piece of architectural art that has transformed our living environment."
+        quote: "Portman Agro delivers exceptional quality and reliability that has transformed our experience."
     },
     {
         name: 'Marcus Chen',
@@ -239,7 +239,7 @@ const defaultSlides = [
         role: 'SUSTAINABILITY DIRECTOR',
         avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80',
         rating: 5,
-        quote: "Combining whisper-quiet acoustics with verifiable CADR performance has made AIRE our go-to partner for premium commercial builds."
+        quote: "Combining consistent quality with dependable service has made Portman Agro our go-to partner."
     }
 ];
 

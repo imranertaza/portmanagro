@@ -34,7 +34,7 @@ class OrderPlacedMail extends Mailable
      */
     public function envelope(): Envelope
     {
-        $storeName = Setting::get('brand_name', Setting::get('store_name', config('app.name', 'Aire')));
+        $storeName = Setting::get('brand_name', Setting::get('store_name', config('app.name', 'Portman Agro')));
         $fromEmail = Setting::get('send_from') ?: (Setting::get('mail_address') ?: (Setting::get('email') ?: config('mail.from.address')));
 
         if ($this->isAdminNotification) {
@@ -54,11 +54,11 @@ class OrderPlacedMail extends Mailable
      */
     public function content(): Content
     {
-        $storeName = Setting::get('brand_name', Setting::get('store_name', config('app.name', 'Aire')));
+        $storeName = Setting::get('brand_name', Setting::get('store_name', config('app.name', 'Portman Agro')));
         $storeEmail = Setting::get('send_from') ?: (Setting::get('mail_address') ?: (Setting::get('email') ?: config('mail.from.address')));
         $storePhone = Setting::get('phone', '');
         $storeAddress = Setting::get('address', '');
-        $currency = Setting::get('currency_symbol', '$');
+        $currency = Setting::get('currency_symbol', '৳');
 
         return new Content(
             view: 'emails.order-placed',

@@ -76,7 +76,7 @@ class ProductController extends Controller
             ]);
         }
 
-        return \theme_view('products.category.category', compact(
+        return \theme_view('products', compact(
             'products',
             'currentCategory',
             'topFeaturedProduct',
@@ -144,11 +144,17 @@ class ProductController extends Controller
                 return abort(404);
             }
 
-            return \theme_view('products.category.index', compact('categories', 'allCategories', 'adSliders'));
+            return \theme_view('products', [
+                'currentCategory' => $categories,
+                'categoryFilter'  => $categories->category_name,
+                'categories'      => $allCategories,
+                'allCategories'   => $allCategories,
+                'adSliders'       => $adSliders,
+            ]);
         }
 
         $categories = $allCategories;
-        return \theme_view('products.category.index', compact('categories', 'allCategories', 'adSliders'));
+        return \theme_view('products', compact('categories', 'allCategories', 'adSliders'));
     }
 
     /**

@@ -564,10 +564,12 @@ const routes = [{
             },
             {
                 path: "client-testimonials",
-                name: "TestimonialsSection",
-                component: () => import('@/pages/admin/Section/TestimonialsSection.vue'),
+                alias: "customer-testimonials",
+                name: "CustomerTestimonials",
+                component: () => import('@/pages/admin/CustomerTestimonials/CustomerTestimonials.vue'),
                 meta: {
-                    permission: "manage-frontend"
+                    permission: "manage-frontend",
+                    title: "Customer Testimonials"
                 },
             },
             {

@@ -35,15 +35,15 @@ Route::get('/clear', function () {
     }
 
     return response()->json([
-        'status'  => true,
+        'status' => true,
         'message' => 'Application cache cleared, storage linked, theme CSS bundled, and ' . $deletedImages . ' cached image(s) purged successfully!',
         'cleared' => [
-            'config_cache'       => true,
-            'route_cache'        => true,
-            'view_cache'         => true,
-            'application_cache'  => true,
-            'storage_symlink'    => true,
-            'image_cache_files'  => $deletedImages,
+            'config_cache' => true,
+            'route_cache' => true,
+            'view_cache' => true,
+            'application_cache' => true,
+            'storage_symlink' => true,
+            'image_cache_files' => $deletedImages,
             'theme_css_bundle_kb' => round($cssBundleBytes / 1024, 2),
         ],
     ]);
@@ -53,7 +53,7 @@ Route::get('/clear', function () {
 Route::get('/build-css', function () {
     $cssBundleBytes = function_exists('rebuild_theme_css_bundle') ? rebuild_theme_css_bundle() : 0;
     return response()->json([
-        'status'  => true,
+        'status' => true,
         'message' => 'Theme CSS bundle compiled and minified successfully! Total size: ' . round($cssBundleBytes / 1024, 2) . ' KB',
         'bundle_size_kb' => round($cssBundleBytes / 1024, 2),
     ]);
@@ -63,7 +63,7 @@ Route::get('/build-css', function () {
 Route::get('/clear-images', function () {
     $deleted = \App\Services\ImageService::clearCache();
     return response()->json([
-        'status'  => true,
+        'status' => true,
         'message' => "Image cache cleared successfully! Deleted {$deleted} cached image file(s).",
     ]);
 });
@@ -84,7 +84,7 @@ Route::get('/clear-sections', function () {
     \Illuminate\Support\Facades\Cache::forget('section_living_hero');
     // Artisan::call('db:seed', ['--class' => 'SectionSeeder', '--force' => true]);
     return response()->json([
-        'status'  => true,
+        'status' => true,
         'message' => 'CMS sections re-seeded and cached successfully!',
     ]);
 });
@@ -94,7 +94,7 @@ Route::get('/clear-sliders', function () {
     \Illuminate\Support\Facades\Cache::forget('active_sliders');
     Artisan::call('db:seed', ['--class' => 'SliderSeeder', '--force' => true]);
     return response()->json([
-        'status'  => true,
+        'status' => true,
         'message' => 'Sliders re-seeded and cached successfully!',
     ]);
 });
@@ -103,7 +103,7 @@ Route::get('/clear-sliders', function () {
 Route::get('/storage-link', function () {
     Artisan::call('storage:link');
     return response()->json([
-        'status'  => true,
+        'status' => true,
         'message' => 'Storage symlink created/verified!',
     ]);
 });
@@ -112,7 +112,7 @@ Route::get('/storage-link', function () {
 Route::get('/optimize', function () {
     Artisan::call('optimize');
     return response()->json([
-        'status'  => true,
+        'status' => true,
         'message' => 'Application config, routes, and views compiled & optimized successfully!',
     ]);
 });
@@ -126,24 +126,108 @@ Route::get('/seed-filter-options', function () {
     $seeder->run();
     \Illuminate\Support\Facades\Cache::forget('all_filter_options');
     return response()->json([
-        'status'  => true,
+        'status' => true,
         'message' => 'Successfully seeded and assigned filter options and Industry categories to all products!'
     ]);
 });
 
 /* Storefront Multi-Theme Routes */
 Route::controller(\App\Http\Controllers\StorefrontController::class)->group(function () {
-    Route::get('/', 'index')->name('home');
+    Route::get('/', function () {
+        $customerTestimonials = \App\Models\CustomerTestimonial::active()->orderBy('sort_order', 'asc')->latest('id')->get();
+
+        $bestSellingSection = getSection('home_best_selling') ?? (getSection('best_selling') ?? []);
+        $bestSellingIds = is_array($bestSellingSection['product_ids'] ?? null) ? array_values(array_filter($bestSellingSection['product_ids'])) : [];
+
+        $relations = [
+            'categories',
+            'images',
+            'special',
+            'freeDelivery',
+            'description:id,product_id,description',
+            'productOptions.option',
+            'productOptions.optionValue',
+        ];
+
+        $bestSellingProducts = collect();
+        if (!empty($bestSellingIds)) {
+            $loadedProducts = \App\Models\Product::with($relations)
+                ->whereIn('id', $bestSellingIds)
+                ->where('status', 1)
+                ->get()
+                ->keyBy('id');
+
+            $bestSellingProducts = collect($bestSellingIds)
+                ->map(fn($id) => $loadedProducts->get($id))
+                ->filter()
+                ->values();
+        }
+
+        if ($bestSellingProducts->isEmpty()) {
+            $bestSellingProducts = \App\Models\Product::active()
+                ->whereHas('categories', function ($q) {
+                    $q->active();
+                })
+                ->with($relations)
+                ->orderBy('sort_order', 'asc')
+                ->latest('id')
+                ->take(8)
+                ->get();
+        }
+
+        $categories = \Illuminate\Support\Facades\Cache::remember('home_shop_by_category_list', 3600, function () {
+            return \App\Models\ProductCategory::active()
+                ->where(function ($q) {
+                    $q->whereNull('parent_id')->orWhere('parent_id', 0);
+                })
+                ->with('icon')
+                ->orderBy('sort_order', 'asc')
+                ->orderBy('id', 'asc')
+                ->get();
+        });
+
+        $heroSlides = \App\Models\Slider::getByPlacement('banner_section');
+
+        return \theme_view('index', [
+            'heroSlides'           => $heroSlides,
+            'customerTestimonials' => $customerTestimonials,
+            'testimonials'         => $customerTestimonials,
+            'bestSellingSection'   => $bestSellingSection,
+            'bestSellingProducts'  => $bestSellingProducts,
+            'allActiveProducts'    => $bestSellingProducts,
+            'products'             => $bestSellingProducts,
+            'categories'           => $categories,
+            'productCategories'    => $categories,
+        ]);
+    })->name('home');
+    Route::get('/products', function () {
+        return \theme_view('products');
+    })->name('products');
+    Route::get('/shop', function () {
+        return redirect('/products', 301);
+    })->name('shop');
+    Route::get('/product-details/{id?}', function ($id = 1) {
+        return \theme_view('product-details', ['id' => $id]);
+    })->name('product.details');
+    Route::get('/product', function () {
+        return redirect('/products', 301);
+    });
     Route::get('/solutions', 'solutions')->name('solutions');
-    Route::get('/about', 'about')->name('about');
+    Route::get('/about', function () {
+        $aboutPage = \App\Models\Page::find(1) ?: \App\Models\Page::where('slug', 'about-us')->first();
+        return \theme_view('about-portman', compact('aboutPage'));
+    })->name('about');
     Route::get('/docs', 'docs')->name('docs');
-    Route::get('/contact', 'contact')->name('contact');
+    Route::get('/contact', function () {
+        return \theme_view('contact');
+    })->name('contact');
+    Route::post('/contact', 'contactSubmit')->name('contact.submit');
     Route::post('/newsletter/subscribe', 'subscribeNewsletter')->name('newsletter.subscribe');
 });
 
 Route::controller(\App\Http\Controllers\ProductController::class)->group(function () {
     Route::get('/categories', 'categories')->name('categories');
-    Route::get('/products', 'categories')->name('products.index');
+    // Route::get('/products', 'categories')->name('products.index');
     Route::get('/category/{slug?}', 'categories')->name('category.show');
     Route::get('/category/details/{sub_category_slug}', 'categoriesDetails')->name('category.detail');
     Route::get('/products-filter/{sub_category_slug?}', 'productFilter')->name('products.filter');
@@ -161,7 +245,9 @@ Route::controller(\App\Http\Controllers\ProductController::class)->group(functio
 });
 
 Route::controller(\App\Http\Controllers\CartController::class)->group(function () {
-    Route::get('/cart', 'cart')->name('cart');
+    Route::get('/cart', function () {
+        return \theme_view('cart');
+    })->name('cart');
     Route::post('/cart/add', 'addToCart')->name('cart.add');
     Route::post('/cart/update', 'updateCart')->name('cart.update');
     Route::post('/cart/remove', 'removeFromCart')->name('cart.remove');
@@ -230,7 +316,7 @@ Route::controller(FrontendController::class)->group(function () {
     Route::get('events/{slug}', 'runningEventsDetails')->name('event-details');
     // Route::get('executive-committee', 'committeeMembers')->name('committee-members');
     Route::get('executive-committee/{slug}', 'committeeMembersDetails')->name('committee-members-details');
-    Route::post('contact-us', 'contactSubmit')->name('contact.submit');
+    Route::post('contact-us', [\App\Http\Controllers\StorefrontController::class, 'contactSubmit'])->name('contact.submit.legacy');
 
     // Dynamic XML Sitemap for Search Engines (Google, Bing)
     Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
@@ -253,7 +339,7 @@ Route::controller(FrontendController::class)->group(function () {
         if (file_exists($filePath) && is_file($filePath)) {
             // Return raw file with correct headers
             return Response::file($filePath, [
-                'Content-Type'  => 'image/' . ($format === 'svg' ? 'svg+xml' : $format),
+                'Content-Type' => 'image/' . ($format === 'svg' ? 'svg+xml' : $format),
                 'Cache-Control' => 'public, max-age=604800, immutable'
             ]);
         }

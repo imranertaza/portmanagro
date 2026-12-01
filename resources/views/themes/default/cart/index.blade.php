@@ -1,6 +1,6 @@
 @extends('themes.default.layouts.master')
 
-@section('title', 'Shopping Cart | Aire')
+@section('title', 'Shopping Cart | Portman Agro')
 @push('styles')
     <link href="{{ theme_asset('css/cart.css') }}" rel="stylesheet">
 @endpush

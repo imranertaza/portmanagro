@@ -46,8 +46,15 @@
         $showCategoryBadge ||
             ($product->quantity <= 5 && $product->quantity > 0) ||
             (isset($isFavoritePage) && $isFavoritePage && isset($catName)) ||
-            $product->freeDelivery)
+            $product->freeDelivery ||
+            $product->is_new)
         <div class="product-card__badge-wrapper">
+            @if ($product->is_new)
+                <span class="product-card__badge-pill product-card__badge-pill--new"
+                    style="background-color: #2E9E4F !important; color: #ffffff !important;">
+                    NEW
+                </span>
+            @endif
             @if ($showCategoryBadge || (isset($isFavoritePage) && $isFavoritePage && isset($catName)))
                 <span class="product-card__badge-pill"
                     style="background-color: {{ isset($isFavoritePage) ? $catBg : $categoryBgColor }} !important; color: #ffffff !important;">

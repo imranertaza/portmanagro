@@ -1,3 +1,10 @@
+@php
+    $settings = \App\Models\Setting::allCached() ?: ($settings ?? []);
+    $layoutFooterAddress = trim((string) ($settings['address'] ?? ''));
+    $layoutFooterEmail = trim((string) ($settings['email'] ?? ''));
+    $layoutFooterPhone = trim((string) ($settings['phone'] ?? ''));
+    $layoutFooterPhoneHref = preg_replace('/[^0-9+]/', '', $layoutFooterPhone);
+@endphp
 <!-- Footer -->
 <footer class="site-footer bg-footer-darker border-top border-secondary border-opacity-25">
     <div class="container main-container pb-5 pb-md-0">
@@ -10,16 +17,23 @@
                     <!-- Logo -->
                     <a href="{{ route('home') }}"
                         class="brand-logo text-decoration-none mb-4 d-flex align-items-center justify-content-end text-end ms-auto">
-                        @if (!empty($settings['footer_logo']) && !str_contains($settings['footer_logo'], 'placehold.co'))
-                            <img src="{{ getImageUrl($settings['footer_logo']) }}"
-                                alt="{{ $settings['brand_name'] ?? 'AIRE' }} logo" class="img-fluid logo-footer-img">
-                        @else
-                            <img src="{{ theme_asset('img/aire-industries-logo-white.png') }}"
-                                alt="{{ $settings['brand_name'] ?? 'AIRE' }} logo" class="img-fluid logo-footer-img">
-                        @endif
+                        @php
+                            $layoutFooterLogo = trim((string) ($settings['footer_logo'] ?? ''));
+                            $layoutStoreLogo = trim((string) ($settings['store_logo'] ?? ''));
+                            if ($layoutFooterLogo !== '' && !str_contains($layoutFooterLogo, 'placehold.co')) {
+                                $layoutFooterLogoUrl = getImageUrl($layoutFooterLogo);
+                            } elseif ($layoutStoreLogo !== '' && !str_contains($layoutStoreLogo, 'placehold.co')) {
+                                $layoutFooterLogoUrl = getImageUrl($layoutStoreLogo);
+                            } else {
+                                $layoutFooterLogoUrl = asset('themes/default/assets/portmanagro/image/No-Background-logo.png');
+                            }
+                        @endphp
+                        <img src="{{ $layoutFooterLogoUrl }}"
+                            alt="{{ $settings['brand_name'] ?? 'Portman Agro' }} logo" class="img-fluid logo-footer-img"
+                            style="max-height: 52px; width: auto; max-width: 100%; object-fit: contain;">
                     </a>
                     <p class="fs-14 lh-lg text-muted-50 text-end mb-0">
-                        {{ $settings['footer_description'] ?? ($settings['footer_tagline'] ?? ($settings['footer_about'] ?? ($settings['site_description'] ?? 'Technological mastery in every breath. Leading the future of high-purity air environments for a healthier planet.'))) }}
+                        {{ $settings['footer_description'] ?? ($settings['footer_tagline'] ?? ($settings['footer_about'] ?? ($settings['site_description'] ?? 'Natural honey, nuts and healthy foods from trusted farms to your home.'))) }}
                     </p>
                 </div>
                 <div class="my-4">
@@ -92,39 +106,39 @@
                 <!-- Contact Section -->
                 <div class="footer-contact-block w-100 text-end">
                     <h4 class="footer-heading-sm text-uppercase fw-bold text-white text-lg-end">CONTACT</h4>
-                    @if (!empty($settings['address']))
+                    @if ($layoutFooterAddress !== '')
                         <div class="d-flex justify-content-end mb-2 fs-13 text-muted-50 text-end">
                             <div class="d-inline-flex align-items-start gap-2 text-end">
                                 <i class="bi bi-geo-alt mt-1 fs-6"></i>
-                                <span class="text-end">{!! nl2br(e($settings['address'])) !!}</span>
-                            </div>
-                        </div>
-                    @else
-                        <div class="d-flex justify-content-end mb-2 fs-13 text-muted-50 text-end">
-                            <div class="d-inline-flex align-items-start gap-2 text-end">
-                                <i class="bi bi-geo-alt mt-1 fs-6"></i>
-                                <span class="text-end">Innovation Drive, Suite 100<br>Silicon Valley, CA 94025</span>
+                                <span class="text-end">{!! nl2br(e($layoutFooterAddress)) !!}</span>
                             </div>
                         </div>
                     @endif
 
-                    @if (!empty($settings['email']))
+                    @if ($layoutFooterEmail !== '')
                         <div class="d-flex justify-content-end mb-2 fs-13 text-muted-50 text-end">
-                            <a href="mailto:{{ $settings['email'] }}"
+                            <a href="mailto:{{ $layoutFooterEmail }}"
                                 class="d-inline-flex align-items-center gap-2 text-muted-50 text-decoration-none text-end">
                                 <i class="bi bi-envelope fs-6"></i>
-                                <span class="text-end">{{ $settings['email'] }}</span>
+                                <span class="text-end">{{ $layoutFooterEmail }}</span>
                             </a>
                         </div>
                     @endif
 
-                    @if (!empty($settings['phone']))
+                    @if ($layoutFooterPhone !== '')
                         <div class="d-flex justify-content-end fs-13 text-muted-50 text-end">
-                            <a href="tel:{{ $settings['phone'] }}"
-                                class="d-inline-flex align-items-center gap-2 text-muted-50 text-decoration-none text-end">
-                                <i class="bi bi-telephone fs-6"></i>
-                                <span class="text-end">{{ $settings['phone'] }}</span>
-                            </a>
+                            @if ($layoutFooterPhoneHref !== '')
+                                <a href="tel:{{ $layoutFooterPhoneHref }}"
+                                    class="d-inline-flex align-items-center gap-2 text-muted-50 text-decoration-none text-end">
+                                    <i class="bi bi-telephone fs-6"></i>
+                                    <span class="text-end">{{ $layoutFooterPhone }}</span>
+                                </a>
+                            @else
+                                <span class="d-inline-flex align-items-center gap-2 text-muted-50 text-end">
+                                    <i class="bi bi-telephone fs-6"></i>
+                                    <span class="text-end">{{ $layoutFooterPhone }}</span>
+                                </span>
+                            @endif
                         </div>
                     @endif
                 </div>
@@ -222,7 +236,7 @@
                     @endif
                     <div class="d-flex align-items-center gap-4 flex-wrap text-muted-50 fs-13">
                         <span class="ms-md-auto">&copy; {{ date('Y') }}
-                            {{ $settings['brand_name'] ?? 'AIRE Industries' }}. All rights reserved.</span>
+                            {{ $settings['brand_name'] ?? 'Portman Agro' }}. All rights reserved.</span>
                     </div>
                 </div>
             </div>

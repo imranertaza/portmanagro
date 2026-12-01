@@ -2,7 +2,7 @@
 
 @php
     $landingHeroTag =
-        $landing?->hero_tag ?: ($product?->model ?: $product?->categories?->first()?->category_name ?? 'AIRE Pro S1');
+        $landing?->hero_tag ?: ($product?->model ?: $product?->categories?->first()?->category_name ?? 'Portman Agro');
     $landingHeroTitle = $landing?->hero_title ?: $product?->name ?? 'Atmospheric Mastery.';
     $landingHeroDesc =
         $landing?->hero_description ?:
@@ -74,13 +74,13 @@
             'items' => [
                 ['label' => 'Wireless', 'value' => 'Wi-Fi 6 & Bluetooth 5.2'],
                 ['label' => 'Smart Home', 'value' => 'HomeKit, Alexa, Google'],
-                ['label' => 'AIRE App', 'value' => 'Full Remote Control'],
+                ['label' => 'Portman Agro', 'value' => 'Full Customer Support'],
             ],
         ],
     ];
 @endphp
 
-@section('title', 'Aire | ' . $landingHeroTitle . ' - Product Landing')
+@section('title', 'Portman Agro | ' . $landingHeroTitle . ' - Product Landing')
 
 @push('styles')
     <!-- BEM Product Detail Page CSS -->
@@ -179,7 +179,7 @@
                                 : 'Extraordinary<br><span class="italic-light">from within.</span>' !!}
                         </h2>
                         <p class="science-desc">
-                            {{ $landing?->science_description ?: 'Every layer of the AIRE Pro S1 is engineered for peak performance. Its advanced silicon architecture and turbo-fan technology ensure the fastest air purification cycle in its class.' }}
+                            {{ $landing?->science_description ?: 'Every Portman Agro product is crafted for peak quality and natural purity, ensuring the finest standards in its class.' }}
                         </p>
 
                         <div class="row g-4">
@@ -231,7 +231,7 @@
                             {!! $landing?->lifestyle_title ? nl2br(e($landing->lifestyle_title)) : 'Seamless<br>Integration.' !!}
                         </h2>
                         <p class="lifestyle-desc">
-                            {{ $landing?->lifestyle_description ?: 'Designed for your life, not just your air. AIRE Pro S1 harmonizes with modern architectural spaces, becoming an invisible guardian of your wellbeing.' }}
+                            {{ $landing?->lifestyle_description ?: 'Designed for your life. Portman Agro harmonizes with your everyday table, becoming a trusted source of natural quality.' }}
                         </p>
                         <a href="{{ route('products.detail', $product->slug) }}" class="lifestyle-link">
                             {!! $landing?->lifestyle_button_text ?: 'More Details &rarr;' !!}
@@ -357,7 +357,7 @@
                                             world's most demanding architectural spaces.</p>
                                         <div class="related-img-holder">
                                             <img src="{{ theme_asset('img/Air-Purify.png') }}"
-                                                alt="AIRE Pro Premium Edition">
+                                                alt="Portman Agro Premium Selection">
                                         </div>
                                     </div>
 

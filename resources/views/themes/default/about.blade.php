@@ -1,9 +1,9 @@
 @extends('themes.default.layouts.master')
 
-@section('title', 'Aire | About Us')
+@section('title', 'Portman Agro | About Us')
 @section('meta_description',
-    'Learn about AIRE Industries — our mission, team, and commitment to delivering healthier
-    indoor air environments through cutting-edge technology.')
+    'Learn about Portman Agro — our mission, team, and commitment to delivering natural
+    and healthy foods.')
 
     @push('styles')
         <link href="{{ theme_asset('css/about.css') }}" rel="stylesheet">
@@ -25,7 +25,7 @@
 
 @section('content')
     <main class="container main-container">
-        <h1 class="d-none">About AIRE Industries</h1>
+        <h1 class="d-none">About Portman Agro</h1>
         <div class="row g-0">
 
             <!-- Left Sidebar Navigation -->
@@ -109,7 +109,7 @@
                     </div>
 
                     <p class="mb-4 about-body-text">
-                        Founded in 2005, AIRE Industries began with a simple but profound mission: to master the science
+                        Founded in 2005, Portman Agro began with a simple but profound mission: to deliver pure, natural foods
                         of the air we breathe. What started as a specialized engineering lab focused on high-efficiency
                         particulate filtration has evolved into a global powerhouse in atmospheric technology.
                     </p>
@@ -163,7 +163,7 @@
                             </div>
                             <h2 class="fw-bold mb-2 about-dark">2005</h2>
                             <p class="text-uppercase mb-3 about-meta-label" style="color: #94a3b8;">FOUNDATION</p>
-                            <p class="text-muted fs-14 px-4">AIRE Industries is founded in a state-of-the-art lab.</p>
+                            <p class="text-muted fs-14 px-4">Portman Agro is founded with a commitment to quality.</p>
                         </div>
                         <div class="col-md-6">
                             <div
@@ -206,7 +206,7 @@
 
                     <!-- Call to Action -->
                     <div class="rounded-4 p-5 text-center mt-4 about-cta-section">
-                        <h3 class="fw-bold mb-3 about-dark">Want to learn more about Aire?</h3>
+                        <h3 class="fw-bold mb-3 about-dark">Want to learn more about Portman Agro?</h3>
                         <p class="mb-4 about-cta-text">
                             Discover how our engineering solutions can transform your environment and elevate the
                             standard of living.

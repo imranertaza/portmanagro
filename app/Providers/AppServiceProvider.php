@@ -72,15 +72,7 @@ class AppServiceProvider extends ServiceProvider
             'themes.default.layouts.header',
             'layouts.header',
         ], function ($view) {
-            $mainHeaderMenu = Cache::remember('layout_main_header_menu_v1', 86400, function () {
-                return Menu::where(function ($q) {
-                    $q->where('position', 'header')->orWhere('position', 'Header')->orWhere('name', 'Main Header');
-                })->where('enabled', 1)->with([
-                    'menus' => function ($q) {
-                        $q->where('enabled', 1)->orderBy('order', 'asc');
-                    },
-                ])->first();
-            });
+            $mainHeaderMenu = Menu::getHeaderMenu();
 
             $view->with('mainHeaderMenu', $mainHeaderMenu);
         });

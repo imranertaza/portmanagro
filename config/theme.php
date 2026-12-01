@@ -38,8 +38,8 @@ return [
 
     'themes' => [
         'default' => [
-            'name' => 'AIRE Default Theme',
-            'author' => 'AIRE Team',
+            'name' => 'Portman Agro Default Theme',
+            'author' => 'Portman Agro Team',
             'view_path' => 'themes/default',
             'asset_path' => 'themes/default/assets',
         ],

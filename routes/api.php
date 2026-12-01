@@ -82,6 +82,17 @@ Route::middleware(['auth:user'])->group(function () {
 
     // Color Families
     Route::apiResource('color-families', \App\Http\Controllers\Api\ColorFamilyController::class);
+
+    // Customer Testimonials Management
+    Route::prefix('customer-testimonials')->controller(\App\Http\Controllers\Api\CustomerTestimonialController::class)->group(function () {
+        Route::get('/', 'index')->name('customer-testimonials.index');
+        Route::post('/', 'store')->name('customer-testimonials.store');
+        Route::get('{id}', 'show')->name('customer-testimonials.show');
+        Route::post('{id}', 'update')->name('customer-testimonials.update');
+        Route::put('{id}', 'update');
+        Route::patch('{id}/toggle-status', 'toggleStatus')->name('customer-testimonials.toggle');
+        Route::delete('{id}', 'destroy')->name('customer-testimonials.destroy');
+    });
 });
 
 /* Posts Management */

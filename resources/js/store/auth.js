@@ -47,6 +47,9 @@ export const useAuthStore = defineStore('auth', {
      * @returns {boolean} True if user has the permission
      */
     hasPermission(permission) {
+      if (this.role === 'super-admin') {
+        return true;
+      }
       return this.permissions.includes(permission);
     },
     /**

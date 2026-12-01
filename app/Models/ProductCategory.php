@@ -25,14 +25,33 @@ class ProductCategory extends Model
         });
 
         static::saved(function ($category) {
-            Cache::forget('all_categories');
-            Cache::forget('catalog_parent_categories_tree');
+            static::clearCategoryCaches($category);
         });
 
         static::deleted(function ($category) {
-            Cache::forget('all_categories');
-            Cache::forget('catalog_parent_categories_tree');
+            static::clearCategoryCaches($category);
         });
+    }
+
+    /**
+     * Clear all cached category data when a category is created, updated, or deleted.
+     */
+    public static function clearCategoryCaches(?self $category = null): void
+    {
+        Cache::forget('all_categories');
+        Cache::forget('catalog_parent_categories_tree');
+        Cache::forget('catalog_categories_tree_v1');
+        Cache::forget('home_shop_by_category_list');
+        Cache::forget('home_best_selling_products');
+        Cache::forget('header_categories_list');
+        if ($category) {
+            if (!empty($category->slug)) {
+                Cache::forget("catalog_category_slug_{$category->slug}");
+            }
+            if (!empty($category->getOriginal('slug'))) {
+                Cache::forget("catalog_category_slug_{$category->getOriginal('slug')}");
+            }
+        }
     }
 
     /**

@@ -1,6 +1,6 @@
 @extends('themes.default.layouts.master')
 
-@section('title', 'Order #' . $order->id . ' Details | Aire')
+@section('title', 'Order #' . $order->id . ' Details | Portman Agro')
 
 @section('content')
 <main class="py-5 bg-light-subtle min-vh-100">

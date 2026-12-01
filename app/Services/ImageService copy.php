@@ -226,9 +226,6 @@ class ImageService
         }
 
         if (preg_match('/^https?:\/\//i', $path)) {
-            if (str_contains($path, 'placehold.co') || str_contains($path, 'placeholder')) {
-                return static::getFallbackUrl();
-            }
             return $path;
         }
 

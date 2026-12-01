@@ -39,58 +39,82 @@
               @endforeach
 
               {{-- Column 3: CONTACT US + LOGO --}}
+              @php
+                  $settings = \App\Models\Setting::allCached() ?: ($settings ?? []);
+                  $legacyFooterPhone = trim((string) ($settings['phone'] ?? ''));
+                  $legacyFooterPhoneHref = preg_replace('/[^0-9+]/', '', $legacyFooterPhone);
+                  $legacyFooterEmail = trim((string) ($settings['email'] ?? ''));
+                  $legacyFooterAddress = trim((string) ($settings['address'] ?? ''));
+              @endphp
               <div class="col-lg-4  custom-footer-contact">
                   <h5 class="text-uppercase">
                       CONTACT US
                       <span class="custom-underline d-block"></span>
                   </h5>
-                  <a href="tel:{{ $settings['phone'] }}" class="d-flex gap-2 align-items-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="25" height="24" viewBox="0 0 25 24"
-                          fill="none">
-                          <path
-                              d="M6.49677 2.25C6.10392 2.25 5.71693 2.39063 5.39444 2.64844L5.34754 2.67188L5.32408 2.69531L2.97872 5.10938L3.00217 5.13281C2.27804 5.80078 2.05523 6.79981 2.36892 7.66406C2.37185 7.66992 2.36599 7.68164 2.36892 7.6875C3.0051 9.50684 4.6322 13.0195 7.81017 16.1953C10.9999 19.3828 14.5619 20.9443 16.3238 21.6328H16.3473C17.2591 21.9375 18.247 21.7207 18.9507 21.1172L21.3195 18.75C21.941 18.1289 21.941 17.0508 21.3195 16.4297L18.2705 13.3828L18.247 13.3359C17.6255 12.7148 16.5232 12.7148 15.9017 13.3359L14.4006 14.8359C13.8583 14.5752 12.5654 13.9072 11.3282 12.7266C10.0998 11.5547 9.47245 10.207 9.24084 9.67969L10.7419 8.17969C11.3722 7.54981 11.3839 6.50098 10.7184 5.88281L10.7419 5.85938L10.6715 5.78906L7.66945 2.69531L7.646 2.67188L7.59909 2.64844C7.2766 2.39063 6.88962 2.25 6.49677 2.25Z"
-                              fill="white" />
-                      </svg>
-                      {{ $settings['phone'] }}
-                  </a>
+                  @if ($legacyFooterPhone !== '')
+                      <a href="{{ $legacyFooterPhoneHref !== '' ? 'tel:' . $legacyFooterPhoneHref : '#' }}" class="d-flex gap-2 align-items-center">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="25" height="24" viewBox="0 0 25 24"
+                              fill="none">
+                              <path
+                                  d="M6.49677 2.25C6.10392 2.25 5.71693 2.39063 5.39444 2.64844L5.34754 2.67188L5.32408 2.69531L2.97872 5.10938L3.00217 5.13281C2.27804 5.80078 2.05523 6.79981 2.36892 7.66406C2.37185 7.66992 2.36599 7.68164 2.36892 7.6875C3.0051 9.50684 4.6322 13.0195 7.81017 16.1953C10.9999 19.3828 14.5619 20.9443 16.3238 21.6328H16.3473C17.2591 21.9375 18.247 21.7207 18.9507 21.1172L21.3195 18.75C21.941 18.1289 21.941 17.0508 21.3195 16.4297L18.2705 13.3828L18.247 13.3359C17.6255 12.7148 16.5232 12.7148 15.9017 13.3359L14.4006 14.8359C13.8583 14.5752 12.5654 13.9072 11.3282 12.7266C10.0998 11.5547 9.47245 10.207 9.24084 9.67969L10.7419 8.17969C11.3722 7.54981 11.3839 6.50098 10.7184 5.88281L10.7419 5.85938L10.6715 5.78906L7.66945 2.69531L7.646 2.67188L7.59909 2.64844C7.2766 2.39063 6.88962 2.25 6.49677 2.25Z"
+                                  fill="white" />
+                          </svg>
+                          {{ $legacyFooterPhone }}
+                      </a>
 
-                  <a href="tel:{{ $settings['phone'] }}" class="d-flex gap-2 align-items-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="25" height="24" viewBox="0 0 25 24"
-                          fill="none">
-                          <path
-                              d="M9.00609 3.75V7.5H7.50505V6H3.00195V19.5H4.50299V20.25C4.50299 21.4834 5.52029 22.5 6.75454 22.5C7.98879 22.5 9.00609 21.4834 9.00609 20.25V19.5H21.0144V7.5H18.0123V3.75H9.00609ZM10.5071 5.25H16.5113V9H10.5071V5.25ZM4.50299 7.5H6.00402V18H4.50299V7.5ZM7.50505 9H9.00609V10.5H18.0123V9H19.5133V18H7.50505V9ZM9.75661 12V13.5H11.2576V12H9.75661ZM12.7587 12V13.5H14.2597V12H12.7587ZM15.7607 12V13.5H17.2618V12H15.7607ZM9.75661 15V16.5H11.2576V15H9.75661ZM12.7587 15V16.5H14.2597V15H12.7587ZM15.7607 15V16.5H17.2618V15H15.7607ZM6.00402 19.5H7.50505V20.25C7.50505 20.666 7.17084 21 6.75454 21C6.33824 21 6.00402 20.666 6.00402 20.25V19.5Z"
-                              fill="white" />
-                      </svg>
-                      {{ $settings['phone'] }}
-                  </a>
-                  <a href="mailto:{{ $settings['email'] }}" class="d-flex gap-2 text-lowercase align-items-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="25" height="24" viewBox="0 0 25 24"
-                          fill="none">
-                          <path
-                              d="M2.25146 6V19.5H21.7649V6H2.25146ZM5.48807 7.5H18.5283L12.0082 11.8359L5.48807 7.5ZM3.7525 8.15625L11.586 13.3828L12.0082 13.6406L12.4304 13.3828L20.2639 8.15625V18H3.7525V8.15625Z"
-                              fill="white" />
-                      </svg>
-                      {{ $settings['email'] }}
-                  </a>
+                      <a href="{{ $legacyFooterPhoneHref !== '' ? 'tel:' . $legacyFooterPhoneHref : '#' }}" class="d-flex gap-2 align-items-center">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="25" height="24" viewBox="0 0 25 24"
+                              fill="none">
+                              <path
+                                  d="M9.00609 3.75V7.5H7.50505V6H3.00195V19.5H4.50299V20.25C4.50299 21.4834 5.52029 22.5 6.75454 22.5C7.98879 22.5 9.00609 21.4834 9.00609 20.25V19.5H21.0144V7.5H18.0123V3.75H9.00609ZM10.5071 5.25H16.5113V9H10.5071V5.25ZM4.50299 7.5H6.00402V18H4.50299V7.5ZM7.50505 9H9.00609V10.5H18.0123V9H19.5133V18H7.50505V9ZM9.75661 12V13.5H11.2576V12H9.75661ZM12.7587 12V13.5H14.2597V12H12.7587ZM15.7607 12V13.5H17.2618V12H15.7607ZM9.75661 15V16.5H11.2576V15H9.75661ZM12.7587 15V16.5H14.2597V15H12.7587ZM15.7607 15V16.5H17.2618V15H15.7607ZM6.00402 19.5H7.50505V20.25C7.50505 20.666 7.17084 21 6.75454 21C6.33824 21 6.00402 20.666 6.00402 20.25V19.5Z"
+                                  fill="white" />
+                          </svg>
+                          {{ $legacyFooterPhone }}
+                      </a>
+                  @endif
+                  @if ($legacyFooterEmail !== '')
+                      <a href="mailto:{{ $legacyFooterEmail }}" class="d-flex gap-2 text-lowercase align-items-center">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="25" height="24" viewBox="0 0 25 24"
+                              fill="none">
+                              <path
+                                  d="M2.25146 6V19.5H21.7649V6H2.25146ZM5.48807 7.5H18.5283L12.0082 11.8359L5.48807 7.5ZM3.7525 8.15625L11.586 13.3828L12.0082 13.6406L12.4304 13.3828L20.2639 8.15625V18H3.7525V8.15625Z"
+                                  fill="white" />
+                          </svg>
+                          {{ $legacyFooterEmail }}
+                      </a>
+                  @endif
 
-                  <div class="d-flex gap-2 mb-0">
-                      <svg width="60" height="25" viewBox="0 0 14 21" fill="none"
-                          xmlns="http://www.w3.org/2000/svg">
-                          <path
-                              d="M6.75465 0C3.03432 0 0 3.03223 0 6.75C0 7.80469 0.42803 9.01465 1.00851 10.3359C1.58899 11.6572 2.33657 13.0605 3.09588 14.3672C4.61451 16.9834 6.14486 19.1719 6.14486 19.1719L6.75465 20.0625L7.36445 19.1719C7.36445 19.1719 8.8948 16.9834 10.4134 14.3672C11.1727 13.0605 11.9203 11.6572 12.5008 10.3359C13.0813 9.01465 13.5093 7.80469 13.5093 6.75C13.5093 3.03223 10.475 0 6.75465 0ZM6.75465 1.5C9.66584 1.5 12.0083 3.84082 12.0083 6.75C12.0083 7.35059 11.6858 8.4873 11.1405 9.72656C10.5952 10.9658 9.84174 12.3398 9.10002 13.6172C7.92147 15.6504 7.18854 16.7256 6.75465 17.3672C6.32076 16.7256 5.58783 15.6504 4.40929 13.6172C3.66757 12.3398 2.91412 10.9658 2.36882 9.72656C1.82352 8.4873 1.50103 7.35059 1.50103 6.75C1.50103 3.84082 3.84347 1.5 6.75465 1.5ZM6.75465 5.25C5.92498 5.25 5.25362 5.9209 5.25362 6.75C5.25362 7.5791 5.92498 8.25 6.75465 8.25C7.58433 8.25 8.25569 7.5791 8.25569 6.75C8.25569 5.9209 7.58433 5.25 6.75465 5.25Z"
-                              fill="white" />
-                      </svg>
-                      <p class="mb-0">
-                          {{ $settings['address'] }}
-                      </p>
-                  </div>
+                  @if ($legacyFooterAddress !== '')
+                      <div class="d-flex gap-2 mb-0">
+                          <svg width="60" height="25" viewBox="0 0 14 21" fill="none"
+                              xmlns="http://www.w3.org/2000/svg">
+                              <path
+                                  d="M6.75465 0C3.03432 0 0 3.03223 0 6.75C0 7.80469 0.42803 9.01465 1.00851 10.3359C1.58899 11.6572 2.33657 13.0605 3.09588 14.3672C4.61451 16.9834 6.14486 19.1719 6.14486 19.1719L6.75465 20.0625L7.36445 19.1719C7.36445 19.1719 8.8948 16.9834 10.4134 14.3672C11.1727 13.0605 11.9203 11.6572 12.5008 10.3359C13.0813 9.01465 13.5093 7.80469 13.5093 6.75C13.5093 3.03223 10.475 0 6.75465 0ZM6.75465 1.5C9.66584 1.5 12.0083 3.84082 12.0083 6.75C12.0083 7.35059 11.6858 8.4873 11.1405 9.72656C10.5952 10.9658 9.84174 12.3398 9.10002 13.6172C7.92147 15.6504 7.18854 16.7256 6.75465 17.3672C6.32076 16.7256 5.58783 15.6504 4.40929 13.6172C3.66757 12.3398 2.91412 10.9658 2.36882 9.72656C1.82352 8.4873 1.50103 7.35059 1.50103 6.75C1.50103 3.84082 3.84347 1.5 6.75465 1.5ZM6.75465 5.25C5.92498 5.25 5.25362 5.9209 5.25362 6.75C5.25362 7.5791 5.92498 8.25 6.75465 8.25C7.58433 8.25 8.25569 7.5791 8.25569 6.75C8.25569 5.9209 7.58433 5.25 6.75465 5.25Z"
+                                  fill="white" />
+                          </svg>
+                          <p class="mb-0">
+                              {{ $legacyFooterAddress }}
+                          </p>
+                      </div>
+                  @endif
 
               </div>
           </div>
           {{-- footer logo --}}
+          @php
+              $legacyFooterLogo = trim((string) ($settings['footer_logo'] ?? ''));
+              $legacyStoreLogo = trim((string) ($settings['store_logo'] ?? ''));
+              if ($legacyFooterLogo !== '' && !str_contains($legacyFooterLogo, 'placehold.co')) {
+                  $legacyFooterLogoUrl = getImageUrl($legacyFooterLogo);
+              } elseif ($legacyStoreLogo !== '' && !str_contains($legacyStoreLogo, 'placehold.co')) {
+                  $legacyFooterLogoUrl = getImageUrl($legacyStoreLogo);
+              } else {
+                  $legacyFooterLogoUrl = asset('themes/default/assets/portmanagro/image/No-Background-logo.png');
+              }
+          @endphp
           <div class="mt-50 mb-36">
               <a href="{{ route('home') }}" class="navbar-brand">
-                  <img src="{{ getImageUrl($settings['footer_logo']) }}" alt="logo">
+                  <img src="{{ $legacyFooterLogoUrl }}" alt="{{ $settings['brand_name'] ?? 'Portman Agro' }}" style="max-height: 52px; width: auto; max-width: 100%; object-fit: contain;">
               </a>
           </div>
       </div>
@@ -100,7 +124,7 @@
 
       {{-- Social Icons --}}
       <div class="social-icons justify-content-center d-flex py-28 gap-3">
-          <a href="{{ $settings['fb_url'] }}" target="_blank" aria-label="Facebook" class="social-icon facebook ">
+          <a href="{{ $settings['fb_url'] ?? '#' }}" target="_blank" aria-label="Facebook" class="social-icon facebook ">
               <svg width="31" height="30" viewBox="0 0 31 30" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect x="0.5" y="0.5" width="29" height="29" rx="4.5" stroke="white" />
                   <path
@@ -147,7 +171,7 @@
           </a>
       </div>
       <div class="copyright bg-common">
-          &copy; National Paralympic Committee Bangladesh 2025 | All rights reserved | Developed By <a
+          &copy; Portman Agro 2025 | All rights reserved | Developed By <a
               class="copyright" href="https://www.dnationsoft.com/" target="_blank">DNationSoft</a>
       </div>
   </footer>

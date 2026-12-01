@@ -14,7 +14,7 @@
         <section class="content">
             <div class="container-fluid">
                 <!-- ==================================================== -->
-                <!-- SPECIAL MODE: Why Choose AIRE (Stacked Cards)        -->
+                <!-- SPECIAL MODE: Why Choose Portman Agro (Stacked Cards) -->
                 <!-- ==================================================== -->
                 <div v-if="form.key === 'why_choose_aire'">
                     <div class="card card-primary card-outline">
@@ -29,14 +29,14 @@
                                     <div class="form-group">
                                         <label>Section Title <span class="text-danger">*</span></label>
                                         <input v-model="form.title" type="text" class="form-control"
-                                            placeholder="e.g. Why Choose AIRE?" required />
+                                            placeholder="e.g. Why Choose Portman Agro?" required />
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label>Subtitle / Tagline</label>
                                         <input v-model="form.subtitle" type="text" class="form-control"
-                                            placeholder="e.g. THE AIRE STANDARD" />
+                                            placeholder="e.g. THE PORTMAN AGRO STANDARD" />
                                     </div>
                                 </div>
                             </div>
@@ -595,7 +595,7 @@
                                                 </span>
                                             </div>
                                             <input v-model="form.title" type="text" class="form-control border-left-0 pl-0 font-weight-500"
-                                                placeholder="e.g. AIRE Pro S1 — Engineering Architecture & Air Purification" required />
+                                                placeholder="e.g. Portman Agro — Quality & Purity" required />
                                         </div>
                                         <small class="form-text text-muted mt-1">This title is displayed on the homepage right above the video frame.</small>
                                     </div>
@@ -1706,7 +1706,7 @@ const fetchSections = async () => {
         form.content = d.content || "";
         form.home_content = d.home_content || "";
                 if (['home_video', 'video'].includes(form.key)) {
-            form.title = d.title || "AIRE Pro S1 — Engineering Architecture & Air Purification";
+            form.title = d.title || "Portman Agro — Quality & Purity";
             form.video_url = d.video_url || "storage/home/home-video.mp4";
             form.video_file = d.video_file || "";
             form.image = d.image || "home/video_thumb.png";
@@ -1900,7 +1900,7 @@ const updateSections = async () => {
         };
             } else if (form.key === "home_video" || form.key === "video") {
         data = {
-            title: form.title || "AIRE Pro S1 — Engineering Architecture & Air Purification",
+            title: form.title || "Portman Agro — Quality & Purity",
             image: form.image || "home/video_thumb.png",
             video_url: form.video_url || "storage/home/home-video.mp4",
             video_file: form.video_file || ""

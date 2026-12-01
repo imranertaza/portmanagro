@@ -1,6 +1,6 @@
 @extends('themes.default.layouts.master')
 
-@section('title', 'Aire | Precision Selection - Find Your Perfect Air Solution')
+@section('title', 'Portman Agro | Product Selection')
 
 @push('styles')
     <!-- Google Fonts Plus Jakarta Sans -->
@@ -66,7 +66,7 @@
                     <!-- Header Title Row -->
                     <div class="mb-3 mb-md-4">
                         <h1 class="title-2 mb-1 mb-md-2">Precision Selection.</h1>
-                        <p class="fs-14 text-muted mb-0">Architect your custom AIRE technical specification through our
+                        <p class="fs-14 text-muted mb-0">Find your custom Portman Agro selection through our
                             sequential protocol.</p>
                     </div>
 

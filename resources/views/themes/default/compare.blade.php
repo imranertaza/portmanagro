@@ -1,6 +1,6 @@
 @extends('themes.default.layouts.master')
 
-@section('title', 'Compare Products | Aire')
+@section('title', 'Compare Products | Portman Agro')
 
 @push('styles')
     <link rel="stylesheet" href="{{ theme_asset('css/compare.css') }}">
@@ -126,7 +126,7 @@
                         <div class="d-flex align-items-start justify-content-between mb-3">
                             <div>
                                 <h1 class="title-2 mb-1">Compare Products</h1>
-                                <p class="fs-14 text-muted mb-0">Compare up to 3 AIRE systems side by side to find the
+                                <p class="fs-14 text-muted mb-0">Compare up to 3 Portman Agro products side by side to find the
                                     perfect
                                     fit for your environment.</p>
                             </div>

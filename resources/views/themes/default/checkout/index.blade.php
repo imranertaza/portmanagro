@@ -1,6 +1,6 @@
 @extends('themes.default.layouts.master')
 
-@section('title', 'Checkout | Aire')
+@section('title', 'Checkout | Portman Agro')
 @push('styles')
     <link href="{{ theme_asset('css/checkout.css') }}" rel="stylesheet">
 @endpush
@@ -46,7 +46,7 @@
                                     <div class="flex-grow-1">
                                         <span class="fs-15 fw-semibold text-dark mb-1 d-block text-truncate"
                                             style="max-width: 150px;">{{ $item['name'] }}</span>
-                                        <p class="fs-13 text-muted mb-1">{{ $item['model'] ?? 'AIRE System' }}</p>
+                                        <p class="fs-13 text-muted mb-1">{{ $item['model'] ?? 'Portman Agro' }}</p>
                                         <div class="d-flex justify-content-between align-items-center fs-13">
                                             <span class="text-muted">Qty: {{ $item['quantity'] }}</span>
                                             <span
@@ -668,8 +668,8 @@
 
                             <div class="d-flex align-items-center gap-3 mb-3 fs-14">
                                 <i class="bi bi-envelope text-dark"></i>
-                                <a href="mailto:support@aireindustries.com"
-                                    class="text-dark text-decoration-none fw-medium">support@aireindustries.com</a>
+                                <a href="mailto:{{ $settings['email'] ?? 'info@portmanagro.com' }}"
+                                    class="text-dark text-decoration-none fw-medium">{{ $settings['email'] ?? 'info@portmanagro.com' }}</a>
                             </div>
 
                             <div class="d-flex align-items-center gap-3 fs-14">

@@ -1,12 +1,12 @@
 @extends('themes.default.layouts.auth')
 
-@section('title', 'Aire | Systems Authentication - Sign Up')
+@section('title', 'Portman Agro | Sign Up')
 
 @section('content')
 <!-- Header Section -->
 <header class="auth-card-header">
     <a href="{{ route('home') }}" class="d-inline-block text-decoration-none">
-        <img src="{{ theme_asset('img/logo.png') }}" alt="AIRE Logo" class="auth-logo">
+        <img src="{{ theme_asset('img/logo.png') }}" alt="Portman Agro Logo" class="auth-logo">
     </a>
     <h1 class="auth-title mb-4">Systems Authentication</h1>
 </header>
