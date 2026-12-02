@@ -2,9 +2,10 @@
 .DS_Store
 .env
 .env_s
-.env_s
 .env.backup
 .env.production
+.env_ts
+.env.ll
 .phpactor.json
 .phpunit.result.cache
 /.fleet
