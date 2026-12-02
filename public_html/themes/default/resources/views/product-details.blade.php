@@ -235,14 +235,17 @@ const P = @json($productsJs);
 const D={'Honey':'Collected by local beekeepers and bottled raw, with no heating, no added sugar and no additives.','Nuts & seeds':'Carefully selected, fresh and crunchy. Packed in small batches to keep the flavour and nutrition.','Healthy foods':'Wholesome pantry staples for everyday meals, with nothing artificial added.','Natural foods':'Traditionally made from farm-fresh ingredients, with no preservatives.'};
 const CATS=['Honey','Nuts & seeds','Healthy foods','Natural foods'];
 const $=s=>document.querySelector(s);
-const tk=n=>'৳'+Math.round(n).toLocaleString('en-IN');
+const toPaisa=n=>Math.round((Number(n)||0)*100);
+const fromPaisa=p=>p/100;
+const tk=n=>'৳'+fromPaisa(toPaisa(n)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const Q=new URLSearchParams(location.search);
 const pg=document.body.dataset.pg;
 let cart={};try{cart=JSON.parse(localStorage.getItem('pcart')||'{}')}catch(e){}
 const get=id=>P.find(p=>p.id==id);
 const cnt=()=>Object.values(cart).reduce((a,b)=>a+b,0);
-const sub=()=>Object.keys(cart).reduce((s,i)=>s+cart[i]*get(i).p,0);
-const ship=()=>!sub()||sub()>=3000?0:80;
+const subPaisa=()=>Object.keys(cart).reduce((s,i)=>{const p=get(i);return s+(Number(cart[i])||0)*toPaisa(p?p.p:0);},0);
+const sub=()=>fromPaisa(subPaisa());
+const ship=()=>0;
 let rerender=()=>{};
 function commit(){
   try{localStorage.setItem('pcart',JSON.stringify(cart))}catch(e){}
@@ -405,7 +408,7 @@ if(pg==='product'){
   <ul><li>100% natural, no additives</li><li>Packed fresh in small batches</li><li>Cash on delivery available</li></ul>
   ${buildOptionsHtml()}
   <div class="row"><div class="qn"><button id="qm" aria-label="Decrease">−</button><span id="qv">1</span><button id="qp" aria-label="Increase">+</button></div><button class="btn primary" id="addq">Add to cart</button></div>
-  <div class="meta">Category: ${x.c} · Delivery: 2–4 working days · Free over ৳3,000</div></div>`;
+  <div class="meta">Category: ${x.c} · Delivery: 2–4 working days</div></div>`;
 
     if (gallery.length > 1) {
       const mainImgEl = document.getElementById('pd-main-img');
@@ -500,7 +503,7 @@ if(pg==='cart'){
     const cpEl=$('#cartpage');
     if(cpEl){
       cpEl.innerHTML=ids.length?`<div class="two"><table class="tbl"><thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr></thead><tbody>${ids.map(i=>{const x=get(i),q=cart[i];return `<tr><td><div class="pn"><div class="sw" style="background:${x.bg}"><svg viewBox="0 0 100 130"><use href="#${x.s}"/></svg></div>${x.n}</div></td><td>${tk(x.p)}</td><td><div class="qn"><button data-d="-1" data-id="${i}" aria-label="Decrease">−</button><span>${q}</span><button data-d="1" data-id="${i}" aria-label="Increase">+</button></div></td><td><b>${tk(x.p*q)}</b></td><td><button class="rm" data-rm="${i}">Remove</button></td></tr>`}).join('')}</tbody></table>
-  <div class="box2"><h3>Order summary</h3>${totals()}<a class="btn primary" href="{{ url('/checkout') }}">Proceed to checkout</a><p style="font-size:13px;color:var(--muted);margin-top:12px">Free delivery on orders over ৳3,000.</p></div></div>`
+  <div class="box2"><h3>Order summary</h3>${totals()}<a class="btn primary" href="{{ url('/checkout') }}">Proceed to checkout</a></div></div>`
       :'<div class="ok"><h2>Your cart is empty</h2><p>Add some honey, nuts or healthy foods to get started.</p><a class="btn primary" href="{{ url('/products') }}">Browse products</a></div>';
     }
   };

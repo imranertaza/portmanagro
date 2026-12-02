@@ -1689,7 +1689,7 @@ const fetchSections = async () => {
         const sectionData = res.data.data;
 
         if (sectionData.name === 'client_testimonials') {
-            router.replace({ name: 'TestimonialsSection' });
+            router.replace({ name: 'CustomerTestimonials' });
             return;
         }
 

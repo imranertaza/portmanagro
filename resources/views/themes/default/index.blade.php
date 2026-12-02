@@ -65,7 +65,8 @@
                     <p data-anim="desc">{{ $slideDescription }}</p>
                   @endif
                   @if($slideButtonText !== '')
-                    <a class="btn primary" data-anim="cta" href="{{ $slideHref }}"@if($slideExternal) target="_blank" rel="noopener noreferrer"@endif>{{ $slideButtonText }}</a>
+                    <a class="btn primary" data-anim="cta" href="{{ $slideHref }}" @if($slideExternal) target="_blank"
+                    rel="noopener noreferrer" @endif>{{ $slideButtonText }}</a>
                   @endif
                 </div>
                 <div class="hero-art">
@@ -73,7 +74,9 @@
                   <div class="disc in" aria-hidden="true"></div>
                   @if($slideImgUrl !== '')
                     <div class="hero-img-frame">
-                      <img class="hero-slide-img" data-anim="image" src="{{ $slideImgUrl }}" alt="{{ $slideTitle !== '' ? $slideTitle : 'Banner slide ' . ($slideIdx + 1) }}" loading="{{ $slideIdx === 0 ? 'eager' : 'lazy' }}">
+                      <img class="hero-slide-img" data-anim="image" src="{{ $slideImgUrl }}"
+                        alt="{{ $slideTitle !== '' ? $slideTitle : 'Banner slide ' . ($slideIdx + 1) }}"
+                        loading="{{ $slideIdx === 0 ? 'eager' : 'lazy' }}">
                     </div>
                   @endif
                 </div>
@@ -84,14 +87,22 @@
 
         @if($heroSlides->count() > 1)
           <button type="button" class="hero-arrow hero-prev" id="hero-prev" aria-label="Previous slide">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
           </button>
           <button type="button" class="hero-arrow hero-next" id="hero-next" aria-label="Next slide">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
           </button>
           <div class="hero-dots" id="hero-dots" role="tablist" aria-label="Slide pagination">
             @foreach($heroSlides as $slideIdx => $slide)
-              <button type="button" class="hero-drop{{ $slideIdx === 0 ? ' active' : '' }}" data-slide="{{ $slideIdx }}" aria-label="Go to slide {{ $slideIdx + 1 }}" aria-selected="{{ $slideIdx === 0 ? 'true' : 'false' }}"></button>
+              <button type="button" class="hero-drop{{ $slideIdx === 0 ? ' active' : '' }}" data-slide="{{ $slideIdx }}"
+                aria-label="Go to slide {{ $slideIdx + 1 }}"
+                aria-selected="{{ $slideIdx === 0 ? 'true' : 'false' }}"></button>
             @endforeach
           </div>
         @endif
@@ -300,11 +311,13 @@
         <div class="sec-head">
           <div>
             @if(!empty($bestSellingBadge))
-              <span class="tag g" style="position:static;display:inline-block;margin-bottom:8px;font-size:11px;padding:3px 10px;text-transform:uppercase;letter-spacing:0.5px;">{{ $bestSellingBadge }}</span>
+              <span class="tag g"
+                style="position:static;display:inline-block;margin-bottom:8px;font-size:11px;padding:3px 10px;text-transform:uppercase;letter-spacing:0.5px;">{{ $bestSellingBadge }}</span>
             @endif
             <h2>{{ $bestSellingTitle }}</h2>
             @if(!empty($bestSellingSubtitle))
-              <p style="color:var(--muted);font-size:15px;margin-top:6px;max-width:650px;line-height:1.5;">{{ $bestSellingSubtitle }}</p>
+              <p style="color:var(--muted);font-size:15px;margin-top:6px;max-width:650px;line-height:1.5;">
+                {{ $bestSellingSubtitle }}</p>
             @endif
           </div>
           <a href="{{ url('/products') }}">View all products</a>
@@ -347,7 +360,8 @@
                 @elseif($featuredTag && !$product->is_new)
                   <span class="tag g">{{ $featuredTag }}</span>
                 @endif
-                <img src="{{ $imageUrl }}" alt="{{ $product->name }}" loading="lazy" onerror="this.onerror=null;this.src='{{ $fallbackImageUrl }}';">
+                <img src="{{ $imageUrl }}" alt="{{ $product->name }}" loading="lazy"
+                  onerror="this.onerror=null;this.src='{{ $fallbackImageUrl }}';">
               </a>
               <div class="info">
                 <small>{{ $catName }}</small>
@@ -355,7 +369,7 @@
                 <div class="stars">★★★★★<em>({{ 20 + $product->id * 13 }})</em></div>
                 <div class="buy">
                   <span
-                    class="price">৳{{ number_format(round($displayPrice)) }}@if($oldPrice)<s>৳{{ number_format(round($oldPrice)) }}</s>@endif</span>
+                    class="price">{{ format_taka($displayPrice) }}@if($oldPrice)<s>{{ format_taka($oldPrice) }}</s>@endif</span>
                   <button class="add" data-id="{{ $product->id }}">Add to cart</button>
                 </div>
               </div>
@@ -414,8 +428,10 @@
           <div class="reviews">
             @foreach($customerTestimonials as $testimonial)
               <div class="rev">
-                <div class="stars" style="color: var(--orange, #f59e0b); font-size: 15px; letter-spacing: 2px; margin-bottom: 8px;">
-                  {{ str_repeat('★', (int) ($testimonial->rating ?? 5)) }}<span style="color: #d1d5db; letter-spacing: 2px;">{{ str_repeat('★', max(0, 5 - (int) ($testimonial->rating ?? 5))) }}</span>
+                <div class="stars"
+                  style="color: var(--orange, #f59e0b); font-size: 15px; letter-spacing: 2px; margin-bottom: 8px;">
+                  {{ str_repeat('★', (int) ($testimonial->rating ?? 5)) }}<span
+                    style="color: #d1d5db; letter-spacing: 2px;">{{ str_repeat('★', max(0, 5 - (int) ($testimonial->rating ?? 5))) }}</span>
                 </div>
                 <p>{{ $testimonial->quote }}</p>
                 <div style="display: flex; align-items: center; gap: 12px; margin-top: 14px;">
@@ -424,14 +440,17 @@
                       style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.06);"
                       loading="lazy">
                   @else
-                    <div style="width: 44px; height: 44px; border-radius: 50%; background: #e2e8f0; color: #475569; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0;">
+                    <div
+                      style="width: 44px; height: 44px; border-radius: 50%; background: #e2e8f0; color: #475569; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0;">
                       {{ strtoupper(substr($testimonial->name, 0, 1)) }}
                     </div>
                   @endif
                   <div>
-                    <b style="display: block; font-family: 'Montserrat', sans-serif; font-size: 15px; line-height: 1.3;">{{ $testimonial->name }}</b>
+                    <b
+                      style="display: block; font-family: 'Montserrat', sans-serif; font-size: 15px; line-height: 1.3;">{{ $testimonial->name }}</b>
                     @if($testimonial->designation)
-                      <span style="display: block; font-size: 13px; color: var(--muted, #6b7280);">{{ $testimonial->designation }}</span>
+                      <span
+                        style="display: block; font-size: 13px; color: var(--muted, #6b7280);">{{ $testimonial->designation }}</span>
                     @endif
                   </div>
                 </div>
@@ -503,14 +522,16 @@
     const D = { 'Honey': 'Collected by local beekeepers and bottled raw, with no heating, no added sugar and no additives.', 'Nuts & seeds': 'Carefully selected, fresh and crunchy. Packed in small batches to keep the flavour and nutrition.', 'Healthy foods': 'Wholesome pantry staples for everyday meals, with nothing artificial added.', 'Natural foods': 'Traditionally made from farm-fresh ingredients, with no preservatives.' };
     const CATS = ['Honey', 'Nuts & seeds', 'Healthy foods', 'Natural foods'];
     const $ = s => document.querySelector(s);
-    const tk = n => '৳' + Math.round(n).toLocaleString('en-IN');
+    const toPaisa = n => Math.round((Number(n) || 0) * 100);
+    const fromPaisa = p => p / 100;
+    const tk = n => '৳' + fromPaisa(toPaisa(n)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const Q = new URLSearchParams(location.search);
     const pg = document.body.dataset.pg;
     let cart = {}; try { cart = JSON.parse(localStorage.getItem('pcart') || '{}') } catch (e) { }
     const get = id => P.find(p => p.id == id) || { id: id, n: 'Product #' + id, p: 0, s: 'jar', bg: '#FBE7C4', is_new: false };
     const cnt = () => Object.values(cart).reduce((a, b) => a + b, 0);
     const sub = () => Object.keys(cart).reduce((s, i) => s + cart[i] * (get(i)?.p || 0), 0);
-    const ship = () => !sub() || sub() >= 3000 ? 0 : 80;
+    const ship = () => 0;
     let rerender = () => { };
     function commit() {
       try { localStorage.setItem('pcart', JSON.stringify(cart)) } catch (e) { }
@@ -626,7 +647,7 @@
   <div class="price" style="margin-top:14px">${tk(x.p)}${x.o ? `<s>${tk(x.o)}</s>` : ''}</div><p>${D[x.c]}</p>
   <ul><li>100% natural, no additives</li><li>Packed fresh in small batches</li><li>Cash on delivery available</li></ul>
   <div class="row"><div class="qn"><button id="qm" aria-label="Decrease">−</button><span id="qv">1</span><button id="qp" aria-label="Increase">+</button></div><button class="btn primary" id="addq">Add to cart</button></div>
-  <div class="meta">Category: ${x.c} · Delivery: 2–4 working days · Free over ৳3,000</div></div>`;
+  <div class="meta">Category: ${x.c} · Delivery: 2–4 working days</div></div>`;
         $('#qm').onclick = () => { q = Math.max(1, q - 1); $('#qv').textContent = q }; $('#qp').onclick = () => { q++; $('#qv').textContent = q };
         $('#addq').onclick = e => { cart[x.id] = (cart[x.id] || 0) + q; commit(); e.target.textContent = 'Added ✓'; setTimeout(() => e.target.textContent = 'Add to cart', 1000) };
       }
@@ -642,7 +663,7 @@
         const cpEl = $('#cartpage');
         if (cpEl) {
           cpEl.innerHTML = ids.length ? `<div class="two"><table class="tbl"><thead><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr></thead><tbody>${ids.map(i => { const x = get(i), q = cart[i]; return `<tr><td><div class="pn"><div class="sw" style="background:${x.bg}"><svg viewBox="0 0 100 130"><use href="#${x.s}"/></svg></div>${x.n}</div></td><td>${tk(x.p)}</td><td><div class="qn"><button data-d="-1" data-id="${i}" aria-label="Decrease">−</button><span>${q}</span><button data-d="1" data-id="${i}" aria-label="Increase">+</button></div></td><td><b>${tk(x.p * q)}</b></td><td><button class="rm" data-rm="${i}">Remove</button></td></tr>` }).join('')}</tbody></table>
-  <div class="box2"><h3>Order summary</h3>${totals()}<a class="btn primary" href="{{ url('/checkout') }}">Proceed to checkout</a><p style="font-size:13px;color:var(--muted);margin-top:12px">Free delivery on orders over ৳3,000.</p></div></div>`
+  <div class="box2"><h3>Order summary</h3>${totals()}<a class="btn primary" href="{{ url('/checkout') }}">Proceed to checkout</a></div></div>`
             : '<div class="ok"><h2>Your cart is empty</h2><p>Add some honey, nuts or healthy foods to get started.</p><a class="btn primary" href="{{ url('/products') }}">Browse products</a></div>';
         }
       };
@@ -834,7 +855,7 @@
           try {
             if (ctrl && typeof ctrl.stop === 'function') ctrl.stop();
             else if (ctrl && typeof ctrl.cancel === 'function') ctrl.cancel();
-          } catch (_e) {}
+          } catch (_e) { }
         }
       };
 
@@ -949,7 +970,7 @@
               offset: ['start start', 'end start']
             });
           });
-        } catch (_e) {}
+        } catch (_e) { }
       }
 
       // Smooth Motion hover interactions for CTA buttons and arrows

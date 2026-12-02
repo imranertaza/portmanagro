@@ -249,6 +249,7 @@ Route::controller(\App\Http\Controllers\CartController::class)->group(function (
         return \theme_view('cart');
     })->name('cart');
     Route::post('/cart/add', 'addToCart')->name('cart.add');
+    Route::post('/cart/sync', 'syncCart')->name('cart.sync');
     Route::post('/cart/update', 'updateCart')->name('cart.update');
     Route::post('/cart/remove', 'removeFromCart')->name('cart.remove');
     Route::post('/cart/save-later', 'saveForLater')->name('cart.save-later');

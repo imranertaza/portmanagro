@@ -322,3 +322,34 @@ if (! function_exists('get_section')) {
         return getSection($name, $default);
     }
 }
+
+if (! function_exists('to_paisa')) {
+    /**
+     * Convert a decimal monetary amount to integer minor units (paisa) using half-up rounding.
+     */
+    function to_paisa(float|int|string|null $amount): int
+    {
+        return (int) round(((float) ($amount ?? 0)) * 100, 0, PHP_ROUND_HALF_UP);
+    }
+}
+
+if (! function_exists('from_paisa')) {
+    /**
+     * Convert integer minor units (paisa) back to a 2-decimal float amount.
+     */
+    function from_paisa(int $paisa): float
+    {
+        return round($paisa / 100, 2);
+    }
+}
+
+if (! function_exists('format_taka')) {
+    /**
+     * Format a monetary amount in Taka (৳) with comma thousands separators and exactly 2 decimal places.
+     */
+    function format_taka(float|int|string|null $amount): string
+    {
+        $normalized = from_paisa(to_paisa($amount));
+        return '৳' . number_format($normalized, 2, '.', ',');
+    }
+}

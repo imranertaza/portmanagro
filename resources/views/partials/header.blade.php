@@ -5,7 +5,6 @@
 @endphp
 <div class="topbar">
   <div class="wrap">
-    <span>Free delivery on orders over ৳3,000</span>
     @if($headerPhone !== '')
       <span>Call us: @if($headerPhoneHref !== '')<a href="tel:{{ $headerPhoneHref }}" style="color:inherit;text-decoration:none;">{{ $headerPhone }}</a>@else{{ $headerPhone }}@endif</span>
     @endif

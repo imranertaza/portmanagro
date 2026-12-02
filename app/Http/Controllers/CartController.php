@@ -456,6 +456,108 @@ class CartController extends Controller
     }
 
     /**
+     * Atomically synchronize the complete frontend cart to the Laravel session.
+     * Replaces session('cart') so stale items and outdated option keys are removed.
+     */
+    public function syncCart(Request $request, \App\Services\Checkout\CheckoutCalculationService $calcService)
+    {
+        $itemsInput = $request->input('items', []);
+        if (!is_array($itemsInput)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid cart payload.',
+            ], 422);
+        }
+
+        $newCart = [];
+        $warnings = [];
+
+        foreach ($itemsInput as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            $productId = (int) ($entry['product_id'] ?? 0);
+            $requestedQty = max(1, (int) ($entry['quantity'] ?? 1));
+            if ($productId <= 0) {
+                continue;
+            }
+
+            $product = Product::with(['special', 'productOptions.option', 'productOptions.optionValue', 'freeDelivery'])->find($productId);
+            if (!$product || (int) $product->status !== 1 || (int) $product->quantity <= 0) {
+                $warnings[] = [
+                    'product_id' => $productId,
+                    'reason'     => 'Product is unavailable or out of stock.',
+                ];
+                continue;
+            }
+
+            $optionsInput = is_array($entry['options'] ?? null) ? $entry['options'] : [];
+            $resolved = $calcService->resolveValidatedOptions($product, $optionsInput);
+            if (!empty($resolved['invalid_option_ids'])) {
+                $warnings[] = [
+                    'product_id'         => $productId,
+                    'invalid_option_ids' => $resolved['invalid_option_ids'],
+                    'reason'             => 'One or more selected options are invalid.',
+                ];
+            }
+
+            $options = $resolved['options'];
+            $optionPriceDiff = $resolved['price_diff'];
+            $cartKey = !empty($options)
+                ? $product->id . '_' . implode('_', array_keys($options))
+                : (string) $product->id;
+
+            $existingQty = isset($newCart[$cartKey]) ? (int) $newCart[$cartKey]['quantity'] : 0;
+            $targetQty = min((int) $product->quantity, $existingQty + $requestedQty);
+            if ($existingQty + $requestedQty > (int) $product->quantity) {
+                $warnings[] = [
+                    'product_id' => $productId,
+                    'requested'  => $existingQty + $requestedQty,
+                    'available'  => (int) $product->quantity,
+                    'reason'     => "Only {$product->quantity} available in stock.",
+                ];
+            }
+
+            $effectivePrice = from_paisa(max(0, to_paisa($product->final_price) + to_paisa($optionPriceDiff)));
+            $originalPrice = from_paisa(max(0, to_paisa($product->price) + to_paisa($optionPriceDiff)));
+            $specialPrice = $product->special_price !== null
+                ? from_paisa(max(0, to_paisa($product->special_price) + to_paisa($optionPriceDiff)))
+                : null;
+
+            $newCart[$cartKey] = [
+                'id'                => $product->id,
+                'name'              => $product->name,
+                'quantity'          => $targetQty,
+                'price'             => $effectivePrice,
+                'original_price'    => $originalPrice,
+                'special_price'     => $specialPrice,
+                'option_price_diff' => from_paisa(to_paisa($optionPriceDiff)),
+                'image'             => $product->main_image ? getImageUrl($product->main_image) : theme_asset('img/Air-Purify.png'),
+                'model'             => $product->model,
+                'options'           => $options,
+                'free_delivery'     => (bool) $product->freeDelivery,
+            ];
+        }
+
+        if (empty($newCart)) {
+            session()->forget(['cart', 'applied_coupon']);
+        } else {
+            session()->put('cart', $newCart);
+        }
+
+        $totalItems = (int) collect($newCart)->sum('quantity');
+        $subtotal = from_paisa((int) collect($newCart)->sum(fn($i) => to_paisa($i['price']) * (int) $i['quantity']));
+
+        return response()->json([
+            'success'    => true,
+            'cart_count' => $totalItems,
+            'subtotal'   => $subtotal,
+            'items'      => array_values($newCart),
+            'warnings'   => $warnings,
+        ]);
+    }
+
+    /**
      * Helper to compute coupon discount.
      */
     private function calculateDiscount($subtotal, $shippingCharge)

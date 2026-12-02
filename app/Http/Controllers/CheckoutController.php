@@ -33,33 +33,22 @@ class CheckoutController extends Controller
         }
         $cart = session()->get('cart', []);
 
-        // Refresh cart items with latest prices/specials
-        $cartUpdated = false;
-        foreach ($cart as $key => &$item) {
-            $product = Product::with('special')->find($item['id']);
-            if ($product) {
-                $optDiff = (float) ($item['option_price_diff'] ?? 0);
-                $effectivePrice = max(0, (float) $product->final_price + $optDiff);
-                $originalPrice = max(0, (float) $product->price + $optDiff);
-                $specialPrice = $product->special_price !== null ? max(0, (float) $product->special_price + $optDiff) : null;
-
-                if (!isset($item['price']) || (float)$item['price'] != $effectivePrice) {
-                    $item['price'] = $effectivePrice;
-                    $item['original_price'] = $originalPrice;
-                    $item['special_price'] = $specialPrice;
-                    $cartUpdated = true;
-                }
+        /** @var \App\Services\Checkout\CheckoutCalculationService $calcService */
+        $calcService = app(\App\Services\Checkout\CheckoutCalculationService::class);
+        $revalidated = $calcService->revalidateCart($cart);
+        $cart = $revalidated['cart'];
+        if ($revalidated['updated']) {
+            if (empty($cart)) {
+                session()->forget(['cart', 'applied_coupon']);
+            } else {
+                session()->put('cart', $cart);
             }
-        }
-        unset($item);
-        if ($cartUpdated) {
-            session()->put('cart', $cart);
         }
 
         $zoneRateService = app(\App\Services\Shipping\ZoneRateShippingService::class);
-        $zoneService     = app(\App\Services\Shipping\ZoneShippingService::class);
-        $flatService     = app(\App\Services\Shipping\FlatShippingService::class);
-        $weightService   = app(\App\Services\Shipping\WeightShippingService::class);
+        $zoneService = app(\App\Services\Shipping\ZoneShippingService::class);
+        $flatService = app(\App\Services\Shipping\FlatShippingService::class);
+        $weightService = app(\App\Services\Shipping\WeightShippingService::class);
 
         $isCartFreeDelivery = $this->checkCartFreeDelivery($cart);
 
@@ -81,10 +70,10 @@ class CheckoutController extends Controller
                 $method->zones = \App\Models\ShippingSetting::where('shipping_method_id', $method->id)->get();
                 $method->description = 'Zone Based Shipping (Inside Dhaka vs Outside Dhaka).';
 
-                $isDhaka = ($selectedCity == 322 || str_contains(strtolower((string)$selectedCity), 'dhaka'));
+                $isDhaka = ($selectedCity == 322 || str_contains(strtolower((string) $selectedCity), 'dhaka'));
                 $matchedZone = $method->zones->first(function ($z) use ($isDhaka) {
                     return $isDhaka ? ($z->label === 'in_dhaka' || str_contains(strtolower($z->title), 'inside'))
-                                    : ($z->label === 'out_dhaka' || str_contains(strtolower($z->title), 'outside'));
+                        : ($z->label === 'out_dhaka' || str_contains(strtolower($z->title), 'outside'));
                 }) ?? $method->zones->first();
 
                 $method->selected_zone_id = old('shipping_zone_id', $matchedZone ? $matchedZone->id : null);
@@ -102,7 +91,7 @@ class CheckoutController extends Controller
                 if (!$isCartFreeDelivery) {
                     $method->cost = $flatService->getSettings()->calculateShipping();
                     if (empty($cart) && $method->cost == 0.00) {
-                        $method->cost = $setting ? (float)$setting->value : 5.00;
+                        $method->cost = $setting ? (float) $setting->value : 5.00;
                     }
                 }
             } else if ($method->code === 'weight') {
@@ -113,24 +102,24 @@ class CheckoutController extends Controller
                 }
             } else {
                 $setting = \App\Models\ShippingSetting::where('shipping_method_id', $method->id)->first();
-                $method->cost = $setting ? (float)$setting->value : 0.00;
+                $method->cost = $setting ? (float) $setting->value : 0.00;
                 $method->description = 'Standard shipping delivery service.';
             }
 
             // Fallback nominal cost display if cart is empty but service has base rate configured
             if (empty($cart) && $method->cost == 0.00) {
                 if ($method->code === 'zone') {
-                    $setting = \App\Models\ShippingSetting::where('shipping_method_id', $method->id)->where(function($q) use ($selectedCity) {
-                        if ($selectedCity == 322 || str_contains(strtolower((string)$selectedCity), 'dhaka')) {
+                    $setting = \App\Models\ShippingSetting::where('shipping_method_id', $method->id)->where(function ($q) use ($selectedCity) {
+                        if ($selectedCity == 322 || str_contains(strtolower((string) $selectedCity), 'dhaka')) {
                             $q->where('label', 'in_dhaka');
                         } else {
                             $q->where('label', 'out_dhaka');
                         }
                     })->first();
-                    $method->cost = $setting ? (float)$setting->value : ($selectedCity == 322 || str_contains(strtolower((string)$selectedCity), 'dhaka') ? 20.00 : 50.00);
+                    $method->cost = $setting ? (float) $setting->value : ($selectedCity == 322 || str_contains(strtolower((string) $selectedCity), 'dhaka') ? 20.00 : 50.00);
                 } else if ($method->code === 'flat') {
                     $setting = \App\Models\ShippingSetting::where('shipping_method_id', $method->id)->where('label', 'flat_rate_price')->first();
-                    $method->cost = $setting ? (float)$setting->value : 5.00;
+                    $method->cost = $setting ? (float) $setting->value : 5.00;
                 }
             }
 
@@ -155,20 +144,20 @@ class CheckoutController extends Controller
     public function postCheckout(Request $request, \App\Services\Shipping\ZoneRateShippingService $zoneRateService, \App\Services\Shipping\FlatShippingService $flatService, \App\Services\Shipping\WeightShippingService $weightService, \App\Services\Shipping\ZoneShippingService $zoneService)
     {
         $rules = [
-            'email'              => 'required|email|max:96',
-            'phone'              => 'required|string|max:32',
+            'email' => 'required|email|max:96',
+            'phone' => 'required|string|max:32',
             'payment_country_id' => 'required|integer',
-            'payment_city'       => 'required|string|max:128',
-            'address_1'          => 'required|string|max:128',
-            'address_2'          => 'nullable|string|max:128',
-            'zip'                => 'required|string|max:10',
-            'shippingMethod'     => 'required|string',
-            'payment_method'     => 'required|string',
+            'payment_city' => 'required|string|max:128',
+            'address_1' => 'required|string|max:128',
+            'address_2' => 'nullable|string|max:128',
+            'zip' => 'required|string|max:10',
+            'shippingMethod' => 'required|string',
+            'payment_method' => 'required|string',
         ];
 
         if ($request->has('payment_firstname') && $request->has('payment_lastname')) {
             $rules['payment_firstname'] = 'required|string|max:32';
-            $rules['payment_lastname']  = 'required|string|max:32';
+            $rules['payment_lastname'] = 'required|string|max:32';
         } else {
             $rules['full_name'] = 'required|string|max:64';
         }
@@ -178,13 +167,13 @@ class CheckoutController extends Controller
         }
 
         if ($request->filled('shipping_else')) {
-            $rules['shipping_firstname']  = 'required|string|max:32';
-            $rules['shipping_lastname']   = 'required|string|max:32';
-            $rules['shipping_phone']      = 'required|string|max:32';
+            $rules['shipping_firstname'] = 'required|string|max:32';
+            $rules['shipping_lastname'] = 'required|string|max:32';
+            $rules['shipping_phone'] = 'required|string|max:32';
             $rules['shipping_country_id'] = 'required|integer';
-            $rules['shipping_city']       = 'required|string|max:128';
-            $rules['shipping_address_1']  = 'required|string|max:128';
-            $rules['shipping_postcode']   = 'required|string|max:10';
+            $rules['shipping_city'] = 'required|string|max:128';
+            $rules['shipping_address_1'] = 'required|string|max:128';
+            $rules['shipping_postcode'] = 'required|string|max:10';
         }
 
         $request->validate($rules);
@@ -194,42 +183,43 @@ class CheckoutController extends Controller
             return redirect()->route('cart')->withErrors(['cart' => 'Your cart is empty.']);
         }
 
-        // Re-verify cart items with current prices/specials
-        foreach ($cart as $key => &$item) {
-            $product = Product::with('special')->find($item['id']);
-            if ($product) {
-                $optDiff = (float) ($item['option_price_diff'] ?? 0);
-                $effectivePrice = max(0, (float) $product->final_price + $optDiff);
-                $item['price'] = $effectivePrice;
-                $item['original_price'] = max(0, (float) $product->price + $optDiff);
-                $item['special_price'] = $product->special_price !== null ? (float) $product->special_price + $optDiff : null;
-            }
+        /** @var \App\Services\Checkout\CheckoutCalculationService $calcService */
+        $calcService = app(\App\Services\Checkout\CheckoutCalculationService::class);
+        $revalidated = $calcService->revalidateCart($cart);
+        $cart = $revalidated['cart'];
+        if (empty($cart)) {
+            session()->forget(['cart', 'applied_coupon']);
+            return redirect()->route('cart')->withErrors(['cart' => 'Your cart items are no longer available.']);
         }
-        unset($item);
-        session()->put('cart', $cart);
+        if ($revalidated['updated']) {
+            session()->put('cart', $cart);
+        }
+        if (!empty($revalidated['removed']) || !empty($revalidated['adjusted'])) {
+            return back()->withErrors(['cart' => 'Some items or quantities in your cart were updated due to stock or availability changes. Please review your order and try again.'])->withInput();
+        }
 
         // Account creation if requested and user is guest
         if ($request->filled('new_acc_create') && !Auth::guard('customer')->check()) {
             if ($request->filled('payment_firstname')) {
                 $cFirst = $request->payment_firstname;
-                $cLast  = $request->payment_lastname;
+                $cLast = $request->payment_lastname;
             } else {
                 $parts = explode(' ', trim($request->full_name), 2);
                 $cFirst = $parts[0];
-                $cLast  = $parts[1] ?? '';
+                $cLast = $parts[1] ?? '';
             }
 
             $existingCustomer = Customer::where('email', $request->email)->first();
             if (!$existingCustomer) {
                 $customer = Customer::create([
-                    'firstname'  => $cFirst,
-                    'lastname'   => $cLast,
-                    'email'      => $request->email,
-                    'phone'      => $request->phone,
-                    'password'   => Hash::make($request->password),
-                    'salt'       => substr(md5(uniqid()), 0, 9),
-                    'ip'         => $request->ip(),
-                    'status'     => 1,
+                    'firstname' => $cFirst,
+                    'lastname' => $cLast,
+                    'email' => $request->email,
+                    'phone' => $request->phone,
+                    'password' => Hash::make($request->password),
+                    'salt' => substr(md5(uniqid()), 0, 9),
+                    'ip' => $request->ip(),
+                    'status' => 1,
                 ]);
 
                 Auth::guard('customer')->login($customer);
@@ -242,11 +232,11 @@ class CheckoutController extends Controller
 
         if ($request->filled('payment_firstname')) {
             $firstname = $request->payment_firstname;
-            $lastname  = $request->payment_lastname;
+            $lastname = $request->payment_lastname;
         } else {
             $parts = explode(' ', trim($request->full_name), 2);
             $firstname = $parts[0];
-            $lastname  = $parts[1] ?? '';
+            $lastname = $parts[1] ?? '';
         }
 
         $paymentCountry = \App\Models\Country::find($request->payment_country_id);
@@ -254,65 +244,53 @@ class CheckoutController extends Controller
 
         // Shipping address determination
         if ($request->filled('shipping_else')) {
-            $shipFirst       = $request->shipping_firstname;
-            $shipLast        = $request->shipping_lastname;
-            $shipPhone       = $request->shipping_phone;
-            $shipCountryId   = $request->shipping_country_id;
-            $shipCountryObj  = \App\Models\Country::find($shipCountryId);
+            $shipFirst = $request->shipping_firstname;
+            $shipLast = $request->shipping_lastname;
+            $shipPhone = $request->shipping_phone;
+            $shipCountryId = $request->shipping_country_id;
+            $shipCountryObj = \App\Models\Country::find($shipCountryId);
             $shipCountryName = $shipCountryObj ? $shipCountryObj->name : $paymentCountryName;
-            $shipAddr1       = $request->shipping_address_1;
-            $shipAddr2       = $request->shipping_address_2 ?? '';
-            $shipCity        = $request->shipping_city;
-            $shipZip         = $request->shipping_postcode;
+            $shipAddr1 = $request->shipping_address_1;
+            $shipAddr2 = $request->shipping_address_2 ?? '';
+            $shipCity = $request->shipping_city;
+            $shipZip = $request->shipping_postcode;
         } else {
-            $shipFirst       = $firstname;
-            $shipLast        = $lastname;
-            $shipPhone       = $request->phone;
-            $shipCountryId   = $request->payment_country_id;
+            $shipFirst = $firstname;
+            $shipLast = $lastname;
+            $shipPhone = $request->phone;
+            $shipCountryId = $request->payment_country_id;
             $shipCountryName = $paymentCountryName;
-            $shipAddr1       = $request->address_1;
-            $shipAddr2       = $request->address_2 ?? '';
-            $shipCity        = $request->payment_city;
-            $shipZip         = $request->zip;
+            $shipAddr1 = $request->address_1;
+            $shipAddr2 = $request->address_2 ?? '';
+            $shipCity = $request->payment_city;
+            $shipZip = $request->zip;
         }
 
         $shippingMethodCode = strtolower($request->shippingMethod);
-        $shippingMethod = \App\Models\ShippingMethod::where('code', $shippingMethodCode)
-            ->where('status', 1)
-            ->first();
+        $zoneId = $request->input('shipping_zone_id', $request->input('zone_id'));
+        $totals = $calcService->calculateTotals($cart, [
+            'shipping_method' => $shippingMethodCode,
+            'city_id' => $shipCity,
+            'country_id' => $shipCountryId,
+            'shipping_zone_id' => $zoneId,
+        ], session()->get('applied_coupon'), false);
 
-        if (!$shippingMethod) {
-            return back()->withErrors(['shippingMethod' => 'The selected shipping method is invalid or unavailable.'])->withInput();
+        if (empty($totals['success']) || empty($totals['shipping_method'])) {
+            return back()->withErrors(['shippingMethod' => $totals['message'] ?? 'The selected shipping method is invalid or unavailable.'])->withInput();
         }
 
-        $shippingCharge = 0.00;
+        $shippingMethod = $totals['shipping_method'];
+        $shippingCharge = $totals['shipping_charge'];
         $shippingMethodName = $shippingMethod->name;
-
-        $isCartFreeDelivery = $this->checkCartFreeDelivery($cart);
-
-        if ($isCartFreeDelivery) {
-            $shippingCharge = 0.00;
+        if ($totals['is_free_delivery']) {
             $shippingMethodName .= ' (Free Delivery)';
-        } else if ($shippingMethodCode === 'flat') {
-            $shippingCharge = $flatService->getSettings()->calculateShipping();
-        } else if ($shippingMethodCode === 'zone') {
-            $zoneId = $request->input('shipping_zone_id', $request->input('zone_id'));
-            $zoneSetting = $zoneId ? \App\Models\ShippingSetting::where('shipping_method_id', $shippingMethod->id)->where('id', $zoneId)->first() : null;
-            $shippingCharge = $zoneService->getSettings()->calculateShipping($zoneId ?: $shipCity);
-            if ($zoneSetting) {
-                $shippingMethodName .= ' (' . $zoneSetting->title . ')';
-            }
-        } else if ($shippingMethodCode === 'weight') {
-            $shippingCharge = $weightService->getSettings()->calculateShipping();
-        } else if ($shippingMethodCode === 'zone_rate') {
-            $shippingCharge = $zoneRateService->getSettings($shipCity, $shipCountryId)->calculateShipping();
-        } else {
-            $setting = \App\Models\ShippingSetting::where('shipping_method_id', $shippingMethod->id)->first();
-            $shippingCharge = $setting ? (float) $setting->value : 0.00;
+        } elseif ($shippingMethodCode === 'zone' && !empty($totals['zone_setting'])) {
+            $shippingMethodName .= ' (' . $totals['zone_setting']->title . ')';
         }
 
-        $discount = $this->calculateDiscount($subtotal, $shippingCharge);
-        $finalAmount = max(0, $subtotal + $shippingCharge - $discount);
+        $subtotal = $totals['subtotal'];
+        $discount = $totals['discount'];
+        $finalAmount = $totals['grand_total'];
 
         // Validate active payment method
         $paymentMethodSelected = $request->payment_method;
@@ -324,7 +302,7 @@ class CheckoutController extends Controller
         $payMethodModel = \App\Models\PaymentMethod::active()
             ->where(function ($q) use ($paymentMethodSelected) {
                 $q->where('name', $paymentMethodSelected)
-                  ->orWhere('code', $paymentMethodSelected);
+                    ->orWhere('code', $paymentMethodSelected);
             })
             ->first();
 
@@ -350,107 +328,83 @@ class CheckoutController extends Controller
         $coupon = session()->get('applied_coupon');
         $couponCode = $coupon ? $coupon->code : '';
 
-        if ($coupon) {
-            $coupon->increment('total_used');
-        }
-
         $order = null;
 
-        DB::transaction(function () use (
-            $request,
-            $cart,
-            $firstname,
-            $lastname,
-            $paymentCountryName,
-            $shipFirst,
-            $shipLast,
-            $shipAddr1,
-            $shipAddr2,
-            $shipCity,
-            $shipZip,
-            $shipCountryName,
-            $shipCountryId,
-            $shipPhone,
-            $shippingMethodName,
-            $shippingCharge,
-            $paymentMethodName,
-            $payMethodModel,
-            $subtotal,
-            $discount,
-            $finalAmount,
-            $couponCode,
-            &$order
-        ) {
+        DB::transaction(function () use ($coupon, $request, $cart, $firstname, $lastname, $paymentCountryName, $shipFirst, $shipLast, $shipAddr1, $shipAddr2, $shipCity, $shipZip, $shipCountryName, $shipCountryId, $shipPhone, $shippingMethodName, $shippingCharge, $paymentMethodName, $payMethodModel, $subtotal, $discount, $finalAmount, $couponCode, &$order) {
             // --- Create the Order ---
+            if ($coupon) {
+                $coupon->increment('total_used');
+            }
             $order = \App\Models\Order::create([
-                'invoice_no'           => rand(100000, 999999),
-                'store_id'             => 1,
-                'customer_id'          => Auth::guard('customer')->id(),
-                'firstname'            => $firstname,
-                'lastname'             => $lastname,
-                'email'                => $request->email,
-                'telephone'            => $request->phone,
-                'payment_firstname'    => $firstname,
-                'payment_lastname'     => $lastname,
-                'payment_address_1'    => $request->address_1,
-                'payment_address_2'    => $request->address_2 ?? '',
-                'payment_city'         => $request->payment_city,
-                'payment_postcode'     => $request->zip,
-                'payment_country'      => $paymentCountryName,
-                'payment_country_id'   => $request->payment_country_id,
-                'payment_phone'        => $request->phone,
-                'payment_email'        => $request->email,
-                'payment_method'       => $paymentMethodName,
-                'shipping_firstname'   => $shipFirst,
-                'shipping_lastname'    => $shipLast,
-                'shipping_address_1'   => $shipAddr1,
-                'shipping_address_2'   => $shipAddr2,
-                'shipping_city'        => $shipCity,
-                'shipping_postcode'    => $shipZip,
-                'shipping_country'     => $shipCountryName,
-                'shipping_country_id'  => $shipCountryId,
-                'shipping_phone'       => $shipPhone,
-                'shipping_method'      => $shippingMethodName,
-                'shipping_charge'      => $shippingCharge,
-                'total'                => $subtotal,
-                'vat'                  => 0,
-                'discount'             => $discount,
-                'final_amount'         => $finalAmount,
-                'status'               => 1,
-                'payment_status'       => 'Pending',
-                'ip'                   => $request->ip(),
-                'comment'              => $couponCode ? 'Coupon: ' . $couponCode : '',
+                'invoice_no' => rand(100000, 999999),
+                'store_id' => 1,
+                'customer_id' => Auth::guard('customer')->id(),
+                'firstname' => $firstname,
+                'lastname' => $lastname,
+                'email' => $request->email,
+                'telephone' => $request->phone,
+                'payment_firstname' => $firstname,
+                'payment_lastname' => $lastname,
+                'payment_address_1' => $request->address_1,
+                'payment_address_2' => $request->address_2 ?? '',
+                'payment_city' => $request->payment_city,
+                'payment_postcode' => $request->zip,
+                'payment_country' => $paymentCountryName,
+                'payment_country_id' => $request->payment_country_id,
+                'payment_phone' => $request->phone,
+                'payment_email' => $request->email,
+                'payment_method' => $paymentMethodName,
+                'shipping_firstname' => $shipFirst,
+                'shipping_lastname' => $shipLast,
+                'shipping_address_1' => $shipAddr1,
+                'shipping_address_2' => $shipAddr2,
+                'shipping_city' => $shipCity,
+                'shipping_postcode' => $shipZip,
+                'shipping_country' => $shipCountryName,
+                'shipping_country_id' => $shipCountryId,
+                'shipping_phone' => $shipPhone,
+                'shipping_method' => $shippingMethodName,
+                'shipping_charge' => $shippingCharge,
+                'total' => $subtotal,
+                'vat' => 0,
+                'discount' => $discount,
+                'final_amount' => $finalAmount,
+                'status' => 1,
+                'payment_status' => 'Pending',
+                'ip' => $request->ip(),
+                'comment' => $couponCode ? 'Coupon: ' . $couponCode : '',
             ]);
 
             // --- Log initial Order History (Pending status) ---
             OrderHistory::create([
-                'order_id'        => $order->id,
+                'order_id' => $order->id,
                 'order_status_id' => 1, // 1 = Pending
-                'notify'          => 0,
-                'comment'         => 'Order placed successfully.',
+                'notify' => 0,
+                'comment' => 'Order placed successfully.',
             ]);
 
             // --- Log Card Details if card payment info provided ---
             if ($request->filled('card_number')) {
                 OrderCardDetail::create([
-                    'order_id'          => $order->id,
+                    'order_id' => $order->id,
                     'payment_method_id' => $payMethodModel ? $payMethodModel->id : 0,
-                    'card_name'         => $request->card_name ?? '',
-                    'card_number'       => (int) preg_replace('/\D/', '', $request->card_number),
-                    'card_expiration'   => $request->card_expiration ?? '',
-                    'card_cvc'          => (int) ($request->card_cvc ?? 0),
+                    'card_name' => $request->card_name ?? '',
+                    'card_number' => (int) preg_replace('/\D/', '', $request->card_number),
+                    'card_expiration' => $request->card_expiration ?? '',
+                    'card_cvc' => (int) ($request->card_cvc ?? 0),
                 ]);
             }
 
             // --- Create Order Items, deduct stock, and save Options ---
             foreach ($cart as $cartKey => $item) {
+                $lineTotal = from_paisa(to_paisa($item['price']) * (int) $item['quantity']);
                 $orderItem = \App\Models\OrderItem::create([
-                    'order_id'    => $order->id,
-                    'product_id'  => $item['id'],
-                    'price'       => $item['price'],
-                    'quantity'    => $item['quantity'],
-                    'total_price' => $item['price'] * $item['quantity'],
-                    'final_price' => $item['price'] * $item['quantity'],
+                    'order_id' => $order->id,
+                    'product_id' => $item['id'],
+                    'price' => from_paisa(to_paisa($item['price'])),
+                    'quantity' => $item['quantity'],
+                    'total_price' => $lineTotal,
+                    'final_price' => $lineTotal,
                 ]);
 
                 // Deduct product stock quantity (matching cCart reference)
@@ -460,13 +414,13 @@ class CheckoutController extends Controller
                 if (!empty($item['options']) && is_array($item['options'])) {
                     foreach ($item['options'] as $optionValueId => $optionData) {
                         OrderOption::create([
-                            'order_id'        => $order->id,
-                            'order_item_id'   => $orderItem->id,
-                            'product_id'      => $item['id'],
-                            'option_id'       => $optionData['option_id'] ?? 0,
+                            'order_id' => $order->id,
+                            'order_item_id' => $orderItem->id,
+                            'product_id' => $item['id'],
+                            'option_id' => $optionData['option_id'] ?? 0,
                             'option_value_id' => (int) $optionValueId,
-                            'name'            => $optionData['name'] ?? '',
-                            'value'           => $optionData['value'] ?? '',
+                            'name' => $optionData['name'] ?? '',
+                            'value' => $optionData['value'] ?? '',
                         ]);
                     }
                 }
@@ -493,90 +447,63 @@ class CheckoutController extends Controller
     public function getShippingRate(Request $request, \App\Services\Shipping\ZoneRateShippingService $zoneRateService, \App\Services\Shipping\FlatShippingService $flatService, \App\Services\Shipping\WeightShippingService $weightService, \App\Services\Shipping\ZoneShippingService $zoneService, \App\Services\Offer\OfferCalculateService $offerService)
     {
         try {
-            $cityId    = $request->input('city_id', $request->input('shipCityId'));
+            $cityId = $request->input('city_id', $request->input('shipCityId'));
             $countryId = $request->input('country_id', $request->input('payment_country_id'));
             $paymethod = strtolower($request->input('shippingMethod', $request->input('shipping_method', $request->input('paymethod', 'zone'))));
-            $zoneId    = $request->input('shipping_zone_id', $request->input('zone_id'));
+            $zoneId = $request->input('shipping_zone_id', $request->input('zone_id'));
 
+            /** @var \App\Services\Checkout\CheckoutCalculationService $calcService */
+            $calcService = app(\App\Services\Checkout\CheckoutCalculationService::class);
             $cart = session()->get('cart', []);
-            $isCartFreeDelivery = $this->checkCartFreeDelivery($cart);
-
-            $shippingMethod = \App\Models\ShippingMethod::where('code', $paymethod)->where('status', 1)->first();
-            if (!$shippingMethod) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'The selected shipping method is invalid or unavailable.'
-                ], 400);
-            }
-
-            $charge = 0.00;
-
-            if ($isCartFreeDelivery) {
-                $charge = 0.00;
-            } else if ($paymethod === 'flat') {
-                $charge = $flatService->getSettings()->calculateShipping();
-            } else if ($paymethod === 'zone') {
-                $charge = $zoneService->getSettings()->calculateShipping($zoneId ?: $cityId);
-            } else if ($paymethod === 'weight') {
-                $charge = $weightService->getSettings()->calculateShipping();
-            } else if ($paymethod === 'zone_rate') {
-                $charge = $zoneRateService->getSettings($cityId, $countryId)->calculateShipping();
-            } else {
-                $setting = \App\Models\ShippingSetting::where('shipping_method_id', $shippingMethod->id)->first();
-                $charge = $setting ? (float) $setting->value : 0.00;
-            }
-
-            // Fallback nominal cost if cart is empty in session
-            if (empty($cart) && $charge == 0.00 && !$isCartFreeDelivery) {
-                if ($paymethod === 'zone') {
-                    if (!empty($zoneId)) {
-                        $setting = \App\Models\ShippingSetting::where('shipping_method_id', $shippingMethod->id)->where('id', $zoneId)->first();
-                        $charge = $setting ? (float)$setting->value : 50.00;
+            if (!empty($cart)) {
+                $revalidated = $calcService->revalidateCart($cart);
+                $cart = $revalidated['cart'];
+                if ($revalidated['updated']) {
+                    if (empty($cart)) {
+                        session()->forget(['cart', 'applied_coupon']);
                     } else {
-                        $setting = \App\Models\ShippingSetting::where('shipping_method_id', $shippingMethod->id)->where(function($q) use ($cityId) {
-                            if ($cityId == 322 || str_contains(strtolower((string)$cityId), 'dhaka')) {
-                                $q->where('label', 'in_dhaka');
-                            } else {
-                                $q->where('label', 'out_dhaka');
-                            }
-                        })->first();
-                        $charge = $setting ? (float)$setting->value : ($cityId == 322 || str_contains(strtolower((string)$cityId), 'dhaka') ? 20.00 : 50.00);
+                        session()->put('cart', $cart);
                     }
-                } else if ($paymethod === 'flat') {
-                    $setting = \App\Models\ShippingSetting::where('shipping_method_id', $shippingMethod->id)->where('label', 'flat_rate_price')->first();
-                    $charge = $setting ? (float)$setting->value : 5.00;
                 }
             }
 
-            $subtotal = collect($cart)->sum(fn($i) => $i['price'] * $i['quantity']);
+            $totals = $calcService->calculateTotals($cart, [
+                'shipping_method' => $paymethod,
+                'city_id' => $cityId,
+                'country_id' => $countryId,
+                'shipping_zone_id' => $zoneId,
+            ], session()->get('applied_coupon'), true);
 
-            // Calculate coupon discount
-            $couponDiscount = $this->calculateDiscount($subtotal, $charge);
+            if (empty($totals['success'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $totals['message'] ?? 'The selected shipping method is invalid or unavailable.'
+                ], 400);
+            }
 
-            // Calculate offer & promo discount matching cCart Offer_calculate library
-            $geoZoneId = $zoneRateService->getGeoZoneId($countryId, $cityId);
-            $offerResult = $offerService->calculateOfferDiscount($cart, $charge, $geoZoneId);
-
-            $totalDiscount = $couponDiscount + ($offerResult['total_offer_discount'] ?? 0);
-            $grandTotal = max(0, $subtotal + $charge - $totalDiscount);
+            $charge = $totals['shipping_charge'];
+            $subtotal = $totals['subtotal'];
+            $totalDiscount = $totals['discount'];
+            $grandTotal = $totals['grand_total'];
+            $resolvedZoneId = $totals['selected_zone_id'];
 
             return response()->json([
-                'success'            => true,
-                'charge'             => $charge,
-                'formatted_charge'   => $charge > 0 ? '৳' . number_format($charge, 2) : 'Free',
-                'discount'           => $totalDiscount,
-                'formatted_discount' => '৳' . number_format($totalDiscount, 2),
-                'subtotal'           => $subtotal,
-                'formatted_subtotal' => '৳' . number_format($subtotal, 2),
-                'grand_total'        => $grandTotal,
-                'formatted_total'    => '৳' . number_format($grandTotal, 2),
-                'selected_zone_id'   => $zoneId,
+                'success' => true,
+                'charge' => $charge,
+                'formatted_charge' => $charge > 0 ? format_taka($charge) : 'Free',
+                'discount' => $totalDiscount,
+                'formatted_discount' => format_taka($totalDiscount),
+                'subtotal' => $subtotal,
+                'formatted_subtotal' => format_taka($subtotal),
+                'grand_total' => $grandTotal,
+                'formatted_total' => format_taka($grandTotal),
+                'selected_zone_id' => $resolvedZoneId,
             ]);
         } catch (\Throwable $e) {
             Log::error('getShippingRate error: ' . $e->getMessage());
             return response()->json([
-                'success'            => false,
-                'message'            => 'Unable to calculate shipping rate: ' . $e->getMessage(),
+                'success' => false,
+                'message' => 'Unable to calculate shipping rate: ' . $e->getMessage(),
             ], 500);
         }
     }
@@ -656,8 +583,8 @@ class CheckoutController extends Controller
         $subtotal = collect($cart)->sum(fn($item) => $item['price'] * $item['quantity']);
 
         return response()->json([
-            'success'  => true,
-            'message'  => 'Coupon removed successfully.',
+            'success' => true,
+            'message' => 'Coupon removed successfully.',
             'subtotal' => $subtotal,
         ]);
     }
@@ -675,13 +602,13 @@ class CheckoutController extends Controller
                 if ($coupon->discount_type == 1) { // Percentage
                     $discount = $subtotal * ($coupon->discount / 100);
                 } else { // Flat
-                    $discount = (float)$coupon->discount;
+                    $discount = (float) $coupon->discount;
                 }
             } else { // Shipping
                 if ($coupon->discount_type == 1) {
                     $discount = $shippingCharge * ($coupon->discount / 100);
                 } else {
-                    $discount = (float)$coupon->discount;
+                    $discount = (float) $coupon->discount;
                 }
                 if ($discount > $shippingCharge) {
                     $discount = $shippingCharge;
@@ -696,29 +623,7 @@ class CheckoutController extends Controller
      */
     private function checkCartFreeDelivery($cart): bool
     {
-        if (empty($cart)) {
-            return false;
-        }
-
-        $subtotal = collect($cart)->sum(function ($item) {
-            return ($item['price'] ?? 0) * ($item['quantity'] ?? 1);
-        });
-        if ($subtotal >= 3000) {
-            return true;
-        }
-
-        foreach ($cart as $item) {
-            if (!empty($item['free_delivery'])) {
-                return true;
-            }
-        }
-
-        $productIds = collect($cart)->pluck('id')->filter()->unique()->toArray();
-        if (!empty($productIds)) {
-            return \App\Models\ProductFreeDelivery::whereIn('product_id', $productIds)->exists();
-        }
-
-        return false;
+        return app(\App\Services\Checkout\CheckoutCalculationService::class)->checkCartFreeDelivery((array) $cart);
     }
 
     /**

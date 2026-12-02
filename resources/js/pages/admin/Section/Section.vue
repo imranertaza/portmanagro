@@ -106,7 +106,7 @@
                         <div class="d-flex justify-content-center gap-1">
                           <router-link
                             v-if="(authStore.hasPermission('manage-frontend') || authStore.hasPermission('edit-sections') || authStore.hasPermission('view-sections')) && section.name === 'client_testimonials'"
-                            :to="{ name: 'TestimonialsSection' }"
+                            :to="{ name: 'CustomerTestimonials' }"
                             class="btn btn-sm btn-primary"
                             title="Manage Testimonials Slider"
                           >

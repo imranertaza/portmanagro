@@ -10,9 +10,14 @@ class ZoneShippingService
 {
     private $inDhakaPrice = 60.00;
     private $outDhakaPrice = 120.00;
+    private bool $hasInDhakaSetting = false;
+    private bool $hasOutDhakaSetting = false;
 
     public function getSettings()
     {
+        $this->hasInDhakaSetting = false;
+        $this->hasOutDhakaSetting = false;
+
         $shippingMethod = ShippingMethod::where('code', 'zone')->first();
         $methodId = $shippingMethod ? $shippingMethod->id : null;
 
@@ -20,11 +25,13 @@ class ZoneShippingService
             $inDhaka = ShippingSetting::where('shipping_method_id', $methodId)->where('label', 'in_dhaka')->first();
             $outDhaka = ShippingSetting::where('shipping_method_id', $methodId)->where('label', 'out_dhaka')->first();
 
-            if ($inDhaka && (float)$inDhaka->value > 0) {
+            if ($inDhaka && $inDhaka->value !== null && $inDhaka->value !== '' && is_numeric($inDhaka->value) && (float)$inDhaka->value >= 0) {
                 $this->inDhakaPrice = (float) $inDhaka->value;
+                $this->hasInDhakaSetting = true;
             }
-            if ($outDhaka && (float)$outDhaka->value > 0) {
+            if ($outDhaka && $outDhaka->value !== null && $outDhaka->value !== '' && is_numeric($outDhaka->value) && (float)$outDhaka->value >= 0) {
                 $this->outDhakaPrice = (float) $outDhaka->value;
+                $this->hasOutDhakaSetting = true;
             }
         }
 
@@ -34,10 +41,10 @@ class ZoneShippingService
     /**
      * Calculate Zone Based Shipping (Inside Dhaka vs Outside Dhaka or configured zone setting ID).
      */
-    public function calculateShipping($zoneOrCityId = null): float
+    public function calculateShipping($zoneOrCityId = null, bool $allowEmptyCart = false): float
     {
         $cart = session()->get('cart', []);
-        if (empty($cart)) {
+        if (empty($cart) && !$allowEmptyCart) {
             return 0.00;
         }
 

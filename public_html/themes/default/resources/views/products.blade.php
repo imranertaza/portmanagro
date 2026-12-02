@@ -365,9 +365,9 @@
                   <div class="stars">★★★★★<em>({{ 20 + $product->id * 13 }})</em></div>
                   <div class="buy">
                     <span class="price">
-                      ৳{{ number_format($displayPrice, 0) }}
+                      {{ format_taka($displayPrice) }}
                       @if($oldPrice)
-                        <s>৳{{ number_format($oldPrice, 0) }}</s>
+                        <s>{{ format_taka($oldPrice) }}</s>
                       @endif
                     </span>
                     <button class="add" data-id="{{ $product->id }}">Add to cart</button>
@@ -481,14 +481,16 @@
     const P = @json($productsJs);
     const D = { 'Honey': 'Collected by local beekeepers and bottled raw, with no heating, no added sugar and no additives.', 'Nuts & seeds': 'Carefully selected, fresh and crunchy. Packed in small batches to keep the flavour and nutrition.', 'Healthy foods': 'Wholesome pantry staples for everyday meals, with nothing artificial added.', 'Natural foods': 'Traditionally made from farm-fresh ingredients, with no preservatives.' };
     const $ = s => document.querySelector(s);
-    const tk = n => '৳' + Math.round(n).toLocaleString('en-IN');
+    const toPaisa = n => Math.round((Number(n) || 0) * 100);
+    const fromPaisa = p => p / 100;
+    const tk = n => '৳' + fromPaisa(toPaisa(n)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const Q = new URLSearchParams(location.search);
     const pg = document.body.dataset.pg;
     let cart = {}; try { cart = JSON.parse(localStorage.getItem('pcart') || '{}') } catch (e) { }
     const get = id => P.find(p => p.id == id) || { id: id, n: 'Product #' + id, p: 0, s: 'jar', bg: '#FBE7C4' };
     const cnt = () => Object.values(cart).reduce((a, b) => a + b, 0);
     const sub = () => Object.keys(cart).reduce((s, i) => s + cart[i] * (get(i)?.p || 0), 0);
-    const ship = () => !sub() || sub() >= 3000 ? 0 : 80;
+    const ship = () => 0;
     let rerender = () => { };
     function commit() {
       try { localStorage.setItem('pcart', JSON.stringify(cart)) } catch (e) { }

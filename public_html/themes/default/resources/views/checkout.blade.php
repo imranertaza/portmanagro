@@ -26,7 +26,7 @@
       return ($item['price'] ?? 0) * ($item['quantity'] ?? 1);
     });
 
-    $isCartFreeDelivery = $isCartFreeDelivery ?? ($subtotal >= 3000);
+    $isCartFreeDelivery = $isCartFreeDelivery ?? false;
     $defaultShippingCost = $defaultShippingCost ?? (count($shippingMethods) > 0 ? (float) ($shippingMethods[0]->cost ?? 0.00) : 0.00);
     $shippingCharge = $shippingCharge ?? (empty($cart) || $isCartFreeDelivery ? 0.00 : $defaultShippingCost);
     $discount = $discount ?? 0.00;
@@ -212,7 +212,7 @@
                     </div>
                   </div>
                   <div style="font-weight: 700; white-space: nowrap; margin-left: 12px; color: #1f2937;" class="method-cost-display" id="cost_display_{{ $method->code }}">
-                    {{ ($isCartFreeDelivery || ($method->cost ?? 0) == 0) ? 'Free' : '৳' . number_format($method->cost, 0) }}
+                    {{ ($isCartFreeDelivery || ($method->cost ?? 0) == 0) ? 'Free' : format_taka($method->cost) }}
                   </div>
                 </label>
 
@@ -230,7 +230,7 @@
                           <span style="font-weight: 500; color: #1f2937;">{{ $z->title }}</span>
                         </div>
                         <span style="font-weight: 700; color: var(--green, #22543d);" id="zone_rate_display_{{ $z->id }}">
-                          {{ $isCartFreeDelivery ? 'Free' : '৳' . number_format((float)$z->value, 0) }}
+                          {{ $isCartFreeDelivery ? 'Free' : format_taka((float)$z->value) }}
                         </span>
                       </label>
                     @endforeach
@@ -300,7 +300,7 @@
               @foreach($cart as $item)
                 <div class="r">
                   <span>{{ $item['name'] ?? ($item['title'] ?? 'Product') }} × {{ $item['quantity'] }}</span>
-                  <span>৳{{ number_format(($item['price'] ?? 0) * ($item['quantity'] ?? 1), 0) }}</span>
+                  <span>{{ format_taka(from_paisa(to_paisa($item['price'] ?? 0) * ((int) ($item['quantity'] ?? 1)))) }}</span>
                 </div>
               @endforeach
             @endif
@@ -320,23 +320,23 @@
 
           <div class="r" style="margin-top: 10px;">
             <span>Subtotal</span>
-            <span id="val_subtotal">৳{{ number_format($subtotal, 0) }}</span>
+            <span id="val_subtotal">{{ format_taka($subtotal) }}</span>
           </div>
 
           <div class="r" id="row_discount" style="{{ $discount > 0 ? '' : 'display: none;' }}">
             <span>Discount <button type="button" id="btn_remove_coupon"
                 style="color: #e02424; font-size: 12px; margin-left: 6px; text-decoration: underline; background: none; border: 0; cursor: pointer; padding: 0;">[Remove]</button></span>
-            <span id="val_discount" style="color: var(--green);">-৳{{ number_format($discount, 0) }}</span>
+            <span id="val_discount" style="color: var(--green);">-{{ format_taka($discount) }}</span>
           </div>
 
           <div class="r">
             <span>Delivery</span>
-            <span id="val_shipping">{{ $shippingCharge > 0 ? '৳' . number_format($shippingCharge, 0) : 'Free' }}</span>
+            <span id="val_shipping">{{ $shippingCharge > 0 ? format_taka($shippingCharge) : 'Free' }}</span>
           </div>
 
           <div class="r t">
             <span>Total</span>
-            <span id="val_total">৳{{ number_format($finalAmount, 0) }}</span>
+            <span id="val_total">{{ format_taka($finalAmount) }}</span>
           </div>
         </div>
       </div>
@@ -370,7 +370,9 @@
     const P = @json($allProducts);
     const defaultOptions = @json($productDefaultOptions);
     const get = id => P.find(p => p.id == id) || { id: id, n: 'Product #' + id, p: 0, s: 'jar', bg: '#FBE7C4' };
-    const tk = n => '৳' + Math.round(n).toLocaleString('en-IN');
+    const toPaisa = n => Math.round((Number(n) || 0) * 100);
+    const fromPaisa = p => p / 100;
+    const tk = n => '৳' + fromPaisa(toPaisa(n)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const csrfToken = '{{ csrf_token() }}';
 
     let cart = {};
@@ -378,16 +380,18 @@
     let cartOpts = {};
     try { cartOpts = JSON.parse(localStorage.getItem('pcart_options') || '{}'); } catch (e) { }
 
-    const unitPrice = id => {
+    const unitPricePaisa = id => {
       const item = get(id);
       const diff = (cartOpts[id] && cartOpts[id].priceDiff) ? Number(cartOpts[id].priceDiff) : 0;
-      return Math.max(0, (item?.p || 0) + diff);
+      return Math.max(0, toPaisa(item?.p || 0) + toPaisa(diff));
     };
+    const unitPrice = id => fromPaisa(unitPricePaisa(id));
 
     const cnt = () => Object.values(cart).reduce((a, b) => a + b, 0);
-    const sub = () => Object.keys(cart).reduce((s, i) => s + (cart[i] * unitPrice(i)), 0);
+    const subPaisa = () => Object.keys(cart).reduce((s, i) => s + (Number(cart[i]) || 0) * unitPricePaisa(i), 0);
+    const sub = () => fromPaisa(subPaisa());
     let currentShippingRate = {{ (float) $shippingCharge }};
-    const ship = () => !sub() || sub() >= 3000 ? 0 : currentShippingRate;
+    const ship = () => !sub() ? 0 : currentShippingRate;
 
     let serverDiscount = {{ (float) $discount }};
 
@@ -424,14 +428,15 @@
             const optText = (cartOpts[i] && Array.isArray(cartOpts[i].labels) && cartOpts[i].labels.length) ? ` (${cartOpts[i].labels.join(', ')})` : '';
             return `<div class="r">
               <span>${item?.n || ('Product #' + i)}${optText} × ${qty}</span>
-              <span>${tk(price * qty)}</span>
+              <span>${tk(fromPaisa(unitPricePaisa(i) * (Number(qty) || 0)))}</span>
             </div>`;
           }).join('');
         }
 
-        const subtotal = sub();
+        const subtotalPaisa = subPaisa();
+        const subtotal = fromPaisa(subtotalPaisa);
         const shippingCharge = ship();
-        const grandTotal = Math.max(0, subtotal + shippingCharge - serverDiscount);
+        const grandTotal = fromPaisa(Math.max(0, subtotalPaisa + toPaisa(shippingCharge) - toPaisa(serverDiscount)));
 
         const subEl = document.getElementById('val_subtotal');
         if (subEl) subEl.textContent = tk(subtotal);
@@ -444,34 +449,84 @@
       }
     }
 
-    // Background cart sync to session so server postCheckout and shipping calculations work
-    async function syncCartToSession() {
+    // Atomic cart sync to session so server postCheckout and shipping calculations use one source
+    let isCartSyncing = false;
+    let isShippingUpdating = false;
+    let isOrderSubmitting = false;
+    let syncPromise = null;
+
+    function updateSubmitButtonState() {
+      const btn = document.getElementById('btn_submit_order');
+      if (!btn || isOrderSubmitting) return;
+      btn.disabled = isCartSyncing || isShippingUpdating;
+    }
+
+    function renderAuthoritativeOrderItems(items) {
+      const itemsListEl = document.getElementById('order-items-list');
+      if (!itemsListEl || !Array.isArray(items)) return;
+      itemsListEl.innerHTML = items.map(item => {
+        const optVals = item.options ? Object.values(item.options) : [];
+        const optLabels = optVals.map(o => `${o.name}: ${o.value}${Number(o.price) > 0 ? ` (${o.price_prefix || '+'}${tk(o.price)})` : ''}`);
+        const optText = optLabels.length ? ` (${optLabels.join(', ')})` : '';
+        const lineTotal = fromPaisa(toPaisa(item.price) * (Number(item.quantity) || 1));
+        return `<div class="r">
+          <span>${item.name || ('Product #' + item.id)}${optText} × ${item.quantity}</span>
+          <span>${tk(lineTotal)}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function syncCartToSession() {
+      if (syncPromise) return syncPromise;
       const keys = Object.keys(cart);
-      if (keys.length === 0) return;
-      for (const pid of keys) {
+      const items = keys.map(pid => {
+        const entry = {
+          product_id: pid,
+          quantity: cart[pid]
+        };
+        if (cartOpts && cartOpts[pid] && cartOpts[pid].options) {
+          entry.options = cartOpts[pid].options;
+        } else if (defaultOptions && defaultOptions[pid]) {
+          entry.options = defaultOptions[pid];
+        }
+        return entry;
+      });
+
+      isCartSyncing = true;
+      updateSubmitButtonState();
+
+      syncPromise = (async () => {
         try {
-          const payload = {
-            product_id: pid,
-            quantity: cart[pid]
-          };
-          if (cartOpts && cartOpts[pid] && cartOpts[pid].options) {
-            payload.options = cartOpts[pid].options;
-          } else if (defaultOptions && defaultOptions[pid]) {
-            payload.options = defaultOptions[pid];
-          }
-          await fetch('{{ route("cart.add") }}', {
+          const res = await fetch('{{ route("cart.sync") }}', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'X-CSRF-TOKEN': csrfToken,
               'X-Requested-With': 'XMLHttpRequest'
             },
-            body: JSON.stringify(payload)
+            body: JSON.stringify({ items })
           });
+          const data = await res.json();
+          if (data && data.success) {
+            if (Array.isArray(data.items) && data.items.length > 0) {
+              renderAuthoritativeOrderItems(data.items);
+            }
+            const countEl = document.getElementById('count');
+            if (countEl && Number.isFinite(Number(data.cart_count))) {
+              countEl.textContent = Number(data.cart_count);
+            }
+            sessionStorage.setItem('checkout_synced_hash', JSON.stringify({ cart, cartOpts }));
+          }
         } catch (err) {
           console.error('syncCartToSession error:', err);
+        } finally {
+          isCartSyncing = false;
+          syncPromise = null;
+          updateSubmitButtonState();
         }
-      }
+      })();
+
+      return syncPromise;
     }
 
     // 1. Zone Selection via AJAX (checkout.zones)
@@ -492,6 +547,7 @@
           const citySelect = document.getElementById('payment_city');
           if (citySelect) {
             const currentVal = citySelect.value;
+            let matchedCity = false;
             citySelect.innerHTML = '';
             data.zones.forEach(z => {
               const opt = document.createElement('option');
@@ -499,9 +555,13 @@
               opt.textContent = z.name;
               if (z.name === currentVal || String(z.id) === String(currentVal)) {
                 opt.selected = true;
+                matchedCity = true;
               }
               citySelect.appendChild(opt);
             });
+            if (!matchedCity && citySelect.value) {
+              citySelect.dispatchEvent(new Event('change'));
+            }
           }
         }
       } catch (e) {
@@ -510,7 +570,20 @@
     }
 
     // 2. Shipping Rate Selection via AJAX (checkout.shipping-rate)
+    let shippingAbortController = null;
+    let shippingRequestSeq = 0;
+
     async function updateShippingRate() {
+      if (syncPromise) {
+        await syncPromise;
+      }
+
+      if (shippingAbortController) {
+        shippingAbortController.abort();
+      }
+      shippingAbortController = new AbortController();
+      const reqSeq = ++shippingRequestSeq;
+
       const cityEl = document.getElementById('payment_city');
       const countryEl = document.getElementById('payment_country_id');
       const selectedRadio = document.querySelector('input[name="shippingMethod"]:checked');
@@ -519,6 +592,9 @@
       const countryId = countryEl ? countryEl.value : '{{ $defaultCountryId }}';
       const shippingMethod = selectedRadio ? selectedRadio.value : 'zone';
       const zoneId = (shippingMethod === 'zone' && selectedZoneRadio) ? selectedZoneRadio.value : null;
+
+      isShippingUpdating = true;
+      updateSubmitButtonState();
 
       try {
         const payload = {
@@ -537,15 +613,32 @@
             'X-CSRF-TOKEN': csrfToken,
             'X-Requested-With': 'XMLHttpRequest'
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          signal: shippingAbortController.signal
         });
+        if (!res.ok) {
+          throw new Error('Shipping rate request failed with status ' + res.status);
+        }
         const data = await res.json();
+        if (reqSeq !== shippingRequestSeq) return;
+
         if (data && data.success) {
-          currentShippingRate = parseFloat(data.charge) || 0;
+          const parsedCharge = Number(data.charge);
+          currentShippingRate = Number.isFinite(parsedCharge) ? parsedCharge : 0;
           const shipCharge = currentShippingRate;
-          const subtotalVal = parseFloat(data.subtotal) || sub();
-          serverDiscount = parseFloat(data.discount) || 0;
-          const grandTotal = parseFloat(data.grand_total) || Math.max(0, subtotalVal + shipCharge - serverDiscount);
+
+          const parsedSubtotal = Number(data.subtotal);
+          const localSub = sub();
+          const serverHasCart = Number.isFinite(parsedSubtotal) && parsedSubtotal > 0;
+          const subtotalVal = serverHasCart ? parsedSubtotal : localSub;
+
+          const parsedDiscount = Number(data.discount);
+          serverDiscount = Number.isFinite(parsedDiscount) ? parsedDiscount : 0;
+
+          const parsedGrandTotal = Number(data.grand_total);
+          const grandTotal = (serverHasCart && Number.isFinite(parsedGrandTotal))
+            ? parsedGrandTotal
+            : fromPaisa(Math.max(0, toPaisa(subtotalVal) + toPaisa(shipCharge) - toPaisa(serverDiscount)));
 
           const shipEl = document.getElementById('val_shipping');
           if (shipEl) {
@@ -577,7 +670,13 @@
           }
         }
       } catch (e) {
+        if (e && e.name === 'AbortError') return;
         console.error('updateShippingRate error:', e);
+      } finally {
+        if (reqSeq === shippingRequestSeq) {
+          isShippingUpdating = false;
+          updateSubmitButtonState();
+        }
       }
     }
 
@@ -685,9 +784,28 @@
         });
       });
 
-      // Connect zone radio selection
+      // Connect zone radio selection (keep district synchronized when conflicting)
       document.querySelectorAll('input[name="shipping_zone_id"]').forEach(r => {
-        r.addEventListener('change', updateShippingRate);
+        r.addEventListener('change', function () {
+          const citySelect = document.getElementById('payment_city');
+          if (citySelect) {
+            const label = (this.dataset.label || '').toLowerCase();
+            const title = (this.dataset.title || '').toLowerCase();
+            const isInDhaka = label === 'in_dhaka' || title.includes('inside');
+            const isOutDhaka = label === 'out_dhaka' || title.includes('outside');
+            const currentCityIsDhaka = citySelect.value.toLowerCase().includes('dhaka');
+
+            if (isInDhaka && !currentCityIsDhaka) {
+              const dhakaOpt = Array.from(citySelect.options).find(o => o.value.toLowerCase().includes('dhaka'));
+              if (dhakaOpt) citySelect.value = dhakaOpt.value;
+            } else if (isOutDhaka && currentCityIsDhaka) {
+              const nonDhakaOpt = Array.from(citySelect.options).find(o => o.value === 'Khulna') ||
+                Array.from(citySelect.options).find(o => !o.value.toLowerCase().includes('dhaka'));
+              if (nonDhakaOpt) citySelect.value = nonDhakaOpt.value;
+            }
+          }
+          updateShippingRate();
+        });
       });
 
       // Connect payment method instruction toggle
@@ -723,36 +841,44 @@
         removeBtn.addEventListener('click', removeCoupon);
       }
 
-      // Sync cart in background if not synced yet
-      const currentCartHash = JSON.stringify(cart);
-      if (Object.keys(cart).length > 0 && sessionStorage.getItem('checkout_synced_hash') !== currentCartHash) {
-        syncCartToSession().then(() => {
-          sessionStorage.setItem('checkout_synced_hash', currentCartHash);
-          updateShippingRate();
-        });
-      }
+      // Sync cart atomically on load (or clear stale session cart), then compute shipping rate once
+      const serverCartCountInit = {{ count($cart) }};
+      Promise.all([
+        loadZones(countryId),
+        (Object.keys(cart).length > 0 || serverCartCountInit > 0) ? syncCartToSession() : Promise.resolve()
+      ]).then(() => {
+        updateShippingRate();
+      });
 
       // Form submit handler: ensure sync before submit, clear client storage on submit
       const formEl = document.getElementById('co');
       if (formEl) {
         formEl.addEventListener('submit', async function (e) {
-          const keys = Object.keys(cart);
-          if (keys.length > 0 && sessionStorage.getItem('checkout_synced_hash') !== JSON.stringify(cart)) {
+          if (isOrderSubmitting) {
             e.preventDefault();
+            return;
+          }
+          const keys = Object.keys(cart);
+          const currentCartHash = JSON.stringify({ cart, cartOpts });
+          if (keys.length > 0 && (isCartSyncing || isShippingUpdating || sessionStorage.getItem('checkout_synced_hash') !== currentCartHash)) {
+            e.preventDefault();
+            isOrderSubmitting = true;
             const btn = document.getElementById('btn_submit_order');
             if (btn) {
               btn.disabled = true;
               btn.textContent = 'Processing order...';
             }
             await syncCartToSession();
-            sessionStorage.setItem('checkout_synced_hash', JSON.stringify(cart));
             localStorage.removeItem('pcart');
             localStorage.removeItem('pcart_options');
+            sessionStorage.removeItem('checkout_synced_hash');
             formEl.submit();
             return;
           }
+          isOrderSubmitting = true;
           localStorage.removeItem('pcart');
           localStorage.removeItem('pcart_options');
+          sessionStorage.removeItem('checkout_synced_hash');
         });
       }
     });

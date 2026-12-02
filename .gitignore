@@ -2,6 +2,7 @@
 .DS_Store
 .env
 .env_s
+.env_s
 .env.backup
 .env.production
 .phpactor.json

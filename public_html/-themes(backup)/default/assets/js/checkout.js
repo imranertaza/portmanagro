@@ -51,7 +51,7 @@ $(document).ready(function () {
         $('.payment-opt-btn').removeClass('active');
         $(this).addClass('active');
 
-        const val          = $(this).data('value');
+        const val = $(this).data('value');
         const requiresCard = $(this).data('requires-card') == 1;
         $('#selectedPaymentMethod').val(val);
 
@@ -80,7 +80,7 @@ $(document).ready(function () {
         const countryId = isDifferentShipping ? $('#sh_countryName').val() : $('#countryName1').val();
 
         // Calculate rate for each shipping method option dynamically
-        $('input[name="shippingMethod"]').each(function() {
+        $('input[name="shippingMethod"]').each(function () {
             const methodCode = $(this).val();
             const $radio = $(this);
 
@@ -124,21 +124,21 @@ $(document).ready(function () {
         let fName, lName, country, district, addr1, addr2, phone;
 
         if (isDifferentShipping) {
-            fName    = $('#shipFname').val() || '';
-            lName    = $('#shipLname').val() || '';
-            phone    = $('#shipPhone').val() || '';
-            country  = $('#sh_countryName option:selected').text() || '—';
+            fName = $('#shipFname').val() || '';
+            lName = $('#shipLname').val() || '';
+            phone = $('#shipPhone').val() || '';
+            country = $('#sh_countryName option:selected').text() || '—';
             district = $('#sh_stateView option:selected').text() || '—';
-            addr1    = $('#shipAddr1').val() || '';
-            addr2    = $('#shipAddr2').val() || '';
+            addr1 = $('#shipAddr1').val() || '';
+            addr2 = $('#shipAddr2').val() || '';
         } else {
-            fName    = $('#fname1').val() || '';
-            lName    = $('#lname1').val() || '';
-            phone    = $('#phone').val() || '';
-            country  = $('#countryName1 option:selected').text() || '—';
+            fName = $('#fname1').val() || '';
+            lName = $('#lname1').val() || '';
+            phone = $('#phone').val() || '';
+            country = $('#countryName1 option:selected').text() || '—';
             district = $('#stateView option:selected').text() || '—';
-            addr1    = $('#addr1').val() || '';
-            addr2    = $('#addr2').val() || '';
+            addr1 = $('#addr1').val() || '';
+            addr2 = $('#addr2').val() || '';
         }
 
         if (country.includes('Please select')) country = '—';
