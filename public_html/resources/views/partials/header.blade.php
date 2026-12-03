@@ -1,7 +1,7 @@
 {{-- Portman Agro Template Header Partial --}}
 <div class="topbar">
   <div class="wrap">
-    <span>Free delivery on orders over ৳3,000</span>
+    <span>Free delivery on orders over ৳3,000.</span>
     <span>Call us: +880 1700-000000</span>
   </div>
 </div>
