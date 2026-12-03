@@ -100,8 +100,8 @@ class PaymentMethodSeeder extends Seeder
                 'image' => 'payment/a6ZpCqeprR8YbFmNgWcQjxwJcVoMXB8ylLJrYjRe.png',
                 'status' => 0,
                 'settings' => [
-                    'key' => '',//'pk_test_51HiuQiDVsvPo6h6ZrkChvkyVywgbs83tPg809JsvQLqyJ3JAlXbXhTOlwZEmlzXud1paIE87z7o5erGMEUbDrevD00jOYwmg2Y',
-                    'secret_key' => '' //'sk_test_51HiuQiDVsvPo6h6ZmBoulU8B7qWOCl6qYC3feinEzPuj0lLICpwhE2vEHncoIA6fZaKSjXMDn09L8ueDBMzt3I6Z00SA7fC6xY'
+                    'key' => 'pk_test_51HiuQiDVsvPo6h6ZrkChvkyVywgbs83tPg809JsvQLqyJ3JAlXbXhTOlwZEmlzXud1paIE87z7o5erGMEUbDrevD00jOYwmg2Y',
+                    'secret_key' => 'sk_test_51HiuQiDVsvPo6h6ZmBoulU8B7qWOCl6qYC3feinEzPuj0lLICpwhE2vEHncoIA6fZaKSjXMDn09L8ueDBMzt3I6Z00SA7fC6xY'
                 ]
             ],
             [
