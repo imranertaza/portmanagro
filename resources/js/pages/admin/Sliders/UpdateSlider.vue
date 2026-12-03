@@ -225,7 +225,6 @@ const updateSlide = async () => {
         await axios.post(`/api/sliders/${form.id}`, payload, {
             headers: { "Content-Type": "multipart/form-data" },
         });
-        toast.success("Slide updated successfully!");
         router.push({ name: 'Sliders', query: { toast: 'Slide updated successfully!' } });
     } catch (error) {
         toast.validationError(error);

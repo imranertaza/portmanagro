@@ -15,6 +15,40 @@
   } else {
     $footerLogoUrl = asset('themes/default/assets/portmanagro/image/No-Background-logo.png');
   }
+
+  $footerMenuModel = \App\Models\Menu::where('id', 5)
+    ->where('enabled', 1)
+    ->with([
+      'menus' => function ($q) {
+        $q->where('enabled', 1)
+          ->with(['page', 'category', 'enabledChildren'])
+          ->orderBy('order')
+          ->orderBy('id');
+      },
+    ])
+    ->first();
+
+  $footerRootItems = $footerMenuModel ? $footerMenuModel->menus : collect();
+  $shopMenuGroup = $footerRootItems->first(fn ($item) => strtolower(trim((string) $item->name)) === 'shop');
+  $companyMenuGroup = $footerRootItems->first(fn ($item) => in_array(strtolower(trim((string) $item->name)), ['information', 'company'], true));
+  $shopMenuItems = $shopMenuGroup ? ($shopMenuGroup->enabledChildren ?? collect()) : collect();
+  $companyMenuItems = $companyMenuGroup ? ($companyMenuGroup->enabledChildren ?? collect()) : collect();
+
+  $resolveFooterHref = function ($item) {
+    $raw = trim((string) ($item->url ?? '#'));
+    if ($raw === '' || $raw === '#') return '#';
+    if (str_starts_with($raw, 'http://') || str_starts_with($raw, 'https://')) {
+      return $raw;
+    }
+    return url($raw);
+  };
+  $isExternalFooterHref = function (string $href): bool {
+    if (!str_starts_with($href, 'http://') && !str_starts_with($href, 'https://')) {
+      return false;
+    }
+    $host = parse_url($href, PHP_URL_HOST);
+    return !empty($host) && strtolower($host) !== strtolower((string) request()->getHost());
+  };
 @endphp
 <footer>
   <div class="wrap">
@@ -25,17 +59,37 @@
       </div>
       <div>
         <h4>Shop</h4>
-        <a href="{{ url('/products?cat=Honey') }}">Honey</a>
-        <a href="{{ url('/products?cat=' . urlencode('Nuts & seeds')) }}">Nuts &amp; seeds</a>
-        <a href="{{ url('/products?cat=' . urlencode('Healthy foods')) }}">Healthy foods</a>
-        <a href="{{ url('/products?cat=' . urlencode('Natural foods')) }}">Natural foods</a>
+        @foreach($shopMenuItems as $menuItem)
+          @php
+            $href = $resolveFooterHref($menuItem);
+            $external = $isExternalFooterHref($href);
+          @endphp
+          <a href="{{ $href }}"@if($external) target="_blank" rel="noopener noreferrer"@endif>{{ $menuItem->name }}</a>
+          @foreach(($menuItem->enabledChildren ?? collect()) as $child)
+            @php
+              $childHref = $resolveFooterHref($child);
+              $childExternal = $isExternalFooterHref($childHref);
+            @endphp
+            <a href="{{ $childHref }}"@if($childExternal) target="_blank" rel="noopener noreferrer"@endif>{{ $child->name }}</a>
+          @endforeach
+        @endforeach
       </div>
       <div>
-        <h4>Company</h4>
-        <a href="{{ url('/about') }}">About us</a>
-        <a href="{{ url('/contact') }}">Contact us</a>
-        <a href="{{ url('/cart') }}">Your cart</a>
-        <a href="{{ url('/checkout') }}">Checkout</a>
+        <h4>Information</h4>
+        @foreach($companyMenuItems as $menuItem)
+          @php
+            $href = $resolveFooterHref($menuItem);
+            $external = $isExternalFooterHref($href);
+          @endphp
+          <a href="{{ $href }}"@if($external) target="_blank" rel="noopener noreferrer"@endif>{{ $menuItem->name }}</a>
+          @foreach(($menuItem->enabledChildren ?? collect()) as $child)
+            @php
+              $childHref = $resolveFooterHref($child);
+              $childExternal = $isExternalFooterHref($childHref);
+            @endphp
+            <a href="{{ $childHref }}"@if($childExternal) target="_blank" rel="noopener noreferrer"@endif>{{ $child->name }}</a>
+          @endforeach
+        @endforeach
       </div>
       <div>
         <h4>Contact</h4>
@@ -54,9 +108,9 @@
         @endif
       </div>
     </div>
-    <div class="copy">
-      <span>&copy; {{ date('Y') }} {{ $footerBrandName }}. All rights reserved.</span>
-      <span>Cash on delivery &middot; bKash &middot; Nagad</span>
+    <div class="copy">      
+      <span>&copy; {{ date('Y') }} {{ $footerBrandName }}. All rights reserved. Developed By <a href="https://dnationsoft.com" target="_blank">DNationSoft</a></span>
+      <span>Cash on delivery</span>
     </div>
   </div>
 </footer>

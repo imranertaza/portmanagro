@@ -31,7 +31,7 @@
         <a href="{{ url('/products?cat=' . urlencode('Natural foods')) }}">Natural foods</a>
       </div>
       <div>
-        <h4>Company</h4>
+        <h4>Information</h4>
         <a href="{{ url('/about') }}">About us</a>
         <a href="{{ url('/contact') }}">Contact us</a>
         <a href="{{ url('/cart') }}">Your cart</a>

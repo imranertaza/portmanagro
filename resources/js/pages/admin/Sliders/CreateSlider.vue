@@ -179,7 +179,6 @@ const submitSlide = async () => {
         await axios.post('/api/sliders', payload, {
             headers: { 'Content-Type': 'multipart/form-data' }
         });
-        toast.success('Slide created successfully!');
         router.push({ name: 'Sliders', query: { toast: 'Slide created successfully!' } });
     } catch (error) {
         toast.validationError(error);

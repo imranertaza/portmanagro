@@ -152,6 +152,7 @@ class SliderController extends Controller
      */
     public function update(Request $request, $id)
     {
+        $slider = Slider::findOrFail($id);
         $isImageRequired = empty($slider->image) || $request->remove_image == 1;
 
         $data = $request->validate([
