@@ -131,6 +131,7 @@
       'meta_keyword' => $pMetaKeyword,
       'meta_description' => $pMetaDescription,
       'seo_title' => $resolvedJsTitle,
+      'description' => sanitize_product_html($pDesc?->description),
     ];
   })->values();
 
@@ -167,6 +168,43 @@
   <link rel="stylesheet" href="{{ asset('themes/default/assets/css/portman-template.css') }}">
   <link rel="icon" href="{{ asset('themes/default/assets/portmanagro/image/favicon.ico') }}" type="image/x-icon">
   <style>
+    .pd-description {
+      margin: 14px 0;
+      line-height: 1.7;
+      color: var(--ink, #1f2937);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      max-width: 100%;
+    }
+
+    .pd-description p,
+    .pd-description ul,
+    .pd-description ol,
+    .pd-description h1,
+    .pd-description h2,
+    .pd-description h3,
+    .pd-description h4,
+    .pd-description h5,
+    .pd-description h6 {
+      margin: 0 0 10px;
+    }
+
+    .pd-description ul,
+    .pd-description ol {
+      padding-left: 20px;
+    }
+
+    .pd-description a {
+      color: var(--green, #22543d);
+      text-decoration: underline;
+    }
+
+    .pd-description table {
+      max-width: 100%;
+      display: block;
+      overflow-x: auto;
+    }
+
     .pd-options {
       margin: 18px 0 8px;
       display: flex;
@@ -455,7 +493,7 @@
 
         pdEl.innerHTML = `<div class="pd-gallery"><div class="big" style="background:${x.bg};position:relative;">${tags}${imgContent}</div>${thumbsHtml}</div>
   <div><small>${x.c}</small><h1 style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;"><span>${x.n}</span>${newBadgeInline}</h1><div class="stars">★★★★★<em>(${20 + x.id * 13} reviews)</em></div>
-  <div class="price" id="pd-price" style="margin-top:14px">${tk(x.p)}${x.o ? `<s>${tk(x.o)}</s>` : ''}</div><p>${D[x.c] || 'Wholesome natural product from Portman Dairy & Agro.'}</p>
+  <div class="price" id="pd-price" style="margin-top:14px">${tk(x.p)}${x.o ? `<s>${tk(x.o)}</s>` : ''}</div><div class="pd-description">${x.description || `<p>${D[x.c] || 'Wholesome natural product from Portman Dairy & Agro.'}</p>`}</div>
   <ul><li>100% natural, no additives</li><li>Packed fresh in small batches</li><li>Cash on delivery available</li></ul>
   ${buildOptionsHtml()}
   <div class="row"><div class="qn"><button id="qm" aria-label="Decrease">−</button><span id="qv">1</span><button id="qp" aria-label="Increase">+</button></div><button class="btn primary" id="addq">Add to cart</button></div>

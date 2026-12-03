@@ -4,7 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  @include('themes.default.partials.seo_meta', ['seoPagePrefix' => 'Contact us'])
+  @php
+    $contactPage = $contactPage ?? \App\Models\Page::whereIn('slug', ['contact-us', 'contact'])->first();
+  @endphp
+  @include('themes.default.partials.seo_meta', [
+    'seoTitle' => $contactPage?->meta_title,
+    'seoKeywords' => $contactPage?->meta_keyword,
+    'seoDescription' => $contactPage?->meta_description,
+    'seoOgTitle' => $contactPage?->og_title ?? null,
+    'seoOgDescription' => $contactPage?->og_description ?? null,
+    'seoOgImage' => $contactPage?->og_image ?? null,
+    'seoStrictFallback' => true,
+    'seoIncludeOg' => true,
+  ])
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;600&display=swap"

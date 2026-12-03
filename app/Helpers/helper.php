@@ -353,3 +353,98 @@ if (! function_exists('format_taka')) {
         return '৳' . number_format($normalized, 2, '.', ',');
     }
 }
+
+if (! function_exists('sanitize_product_html')) {
+    /**
+     * Sanitize rich product description HTML while preserving safe formatting tags and links.
+     */
+    function sanitize_product_html(?string $html): string
+    {
+        $raw = trim((string) ($html ?? ''));
+        if ($raw === '') {
+            return '';
+        }
+
+        if (! preg_match('/<[a-z][\s\S]*>/i', $raw)) {
+            return nl2br(e($raw));
+        }
+
+        $allowedTags = [
+            'p', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+            'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'u', 's',
+            'blockquote', 'pre', 'code', 'a', 'hr', 'span', 'div',
+            'table', 'thead', 'tbody', 'tr', 'th', 'td',
+        ];
+        $dropWithContent = ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'form', 'noscript'];
+
+        $dom = new \DOMDocument('1.0', 'UTF-8');
+        $prevUseErrors = libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="utf-8" ?><div id="__sanitize_root__">' . $raw . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prevUseErrors);
+
+        $root = $dom->getElementById('__sanitize_root__');
+        if (! $root) {
+            return nl2br(e(strip_tags($raw)));
+        }
+
+        $walk = function (\DOMNode $node) use (&$walk, $allowedTags, $dropWithContent) {
+            for ($i = $node->childNodes->length - 1; $i >= 0; $i--) {
+                $child = $node->childNodes->item($i);
+                if (! $child) {
+                    continue;
+                }
+                if ($child->nodeType === XML_COMMENT_NODE) {
+                    $node->removeChild($child);
+                    continue;
+                }
+                if ($child instanceof \DOMElement) {
+                    $tag = strtolower($child->tagName);
+                    if (in_array($tag, $dropWithContent, true)) {
+                        $node->removeChild($child);
+                        continue;
+                    }
+                    $walk($child);
+                    if (! in_array($tag, $allowedTags, true)) {
+                        while ($child->firstChild) {
+                            $node->insertBefore($child->firstChild, $child);
+                        }
+                        $node->removeChild($child);
+                        continue;
+                    }
+                    for ($a = $child->attributes->length - 1; $a >= 0; $a--) {
+                        $attr = $child->attributes->item($a);
+                        if (! $attr) {
+                            continue;
+                        }
+                        $attrName = strtolower($attr->name);
+                        if ($tag === 'a' && $attrName === 'href') {
+                            $href = trim($attr->value);
+                            if (! preg_match('#^(https?://|/|mailto:|tel:|\#)#i', $href)) {
+                                $child->removeAttribute($attr->name);
+                            }
+                            continue;
+                        }
+                        if ($tag === 'a' && $attrName === 'target' && $attr->value === '_blank') {
+                            $child->setAttribute('rel', 'noopener noreferrer');
+                            continue;
+                        }
+                        if ($tag === 'a' && $attrName === 'rel') {
+                            continue;
+                        }
+                        $child->removeAttribute($attr->name);
+                    }
+                }
+            }
+        };
+
+        $walk($root);
+
+        $out = '';
+        foreach ($root->childNodes as $child) {
+            $out .= $dom->saveHTML($child);
+        }
+
+        return trim($out);
+    }
+}

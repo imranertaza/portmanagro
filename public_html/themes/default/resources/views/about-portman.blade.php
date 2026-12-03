@@ -15,7 +15,11 @@
     'seoTitle' => $aboutPage?->meta_title,
     'seoKeywords' => $aboutPage?->meta_keyword,
     'seoDescription' => $aboutPage?->meta_description,
-    'seoPagePrefix' => $pageTitle,
+    'seoOgTitle' => $aboutPage?->og_title ?? null,
+    'seoOgDescription' => $aboutPage?->og_description ?? null,
+    'seoOgImage' => $aboutPage?->og_image ?? null,
+    'seoStrictFallback' => true,
+    'seoIncludeOg' => true,
   ])
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link

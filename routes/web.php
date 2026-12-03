@@ -219,7 +219,8 @@ Route::controller(\App\Http\Controllers\StorefrontController::class)->group(func
     })->name('about');
     Route::get('/docs', 'docs')->name('docs');
     Route::get('/contact', function () {
-        return \theme_view('contact');
+        $contactPage = \App\Models\Page::whereIn('slug', ['contact-us', 'contact'])->first();
+        return \theme_view('contact', compact('contactPage'));
     })->name('contact');
     Route::post('/contact', 'contactSubmit')->name('contact.submit');
     Route::post('/newsletter/subscribe', 'subscribeNewsletter')->name('newsletter.subscribe');
