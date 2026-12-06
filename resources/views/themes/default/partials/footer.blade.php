@@ -23,7 +23,11 @@
     $footerLogoUrl = asset('themes/default/assets/portmanagro/image/No-Background-logo.png');
   }
 
-  $footerMenuModel = \App\Models\Menu::where('id', 5)
+  $footerMenuModel = \App\Models\Menu::where(function ($q) {
+      $q->where('position', 'footer')
+        ->orWhere('position', 'Footer')
+        ->orWhere('name', 'Footer');
+    })
     ->where('enabled', 1)
     ->with([
       'menus' => function ($q) {

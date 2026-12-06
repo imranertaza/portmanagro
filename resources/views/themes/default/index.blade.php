@@ -974,17 +974,11 @@
         } catch (_e) { }
       }
 
-      // Smooth Motion hover interactions for CTA buttons and arrows
+      // Smooth Motion hover interactions for CTA buttons
       if (!prefersReducedMotion && animate) {
         slider.querySelectorAll('.hero .btn.primary').forEach((btn) => {
           btn.addEventListener('mouseenter', () => animate(btn, { scale: 1.03, y: -2 }, { duration: 0.2 }));
           btn.addEventListener('mouseleave', () => animate(btn, { scale: 1, y: 0 }, { duration: 0.2 }));
-        });
-        slider.querySelectorAll('.hero-arrow').forEach((arrow) => {
-          arrow.addEventListener('mouseenter', () => animate(arrow, { scale: 1.08 }, { duration: 0.18 }));
-          arrow.addEventListener('mouseleave', () => animate(arrow, { scale: 1 }, { duration: 0.18 }));
-          arrow.addEventListener('mousedown', () => animate(arrow, { scale: 0.94 }, { duration: 0.1 }));
-          arrow.addEventListener('mouseup', () => animate(arrow, { scale: 1.08 }, { duration: 0.12 }));
         });
       }
 
