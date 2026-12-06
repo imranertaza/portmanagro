@@ -52,7 +52,7 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;600&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('themes/default/assets/css/portman-template.css') }}">
-  <link rel="icon" href="{{ asset('themes/default/assets/portmanagro/image/favicon.ico') }}" type="image/x-icon">
+  <link rel="icon" href="{{ getImageUrl($settings['store_icon'] ?? theme_asset('img/favicon.png')) }}" type="image/x-icon">
 </head>
 
 <body data-pg="shop">

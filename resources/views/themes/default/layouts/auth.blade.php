@@ -16,7 +16,7 @@
         'seoPagePrefix' => $yieldedAuthTitle === '' ? 'Account Authentication' : '',
     ])
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" href="{{ theme_asset('img/favicon.png') }}" type="image/png">
+    <link rel="icon" href="{{ getImageUrl($settings['store_icon'] ?? theme_asset('img/favicon.png')) }}" type="image/png">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

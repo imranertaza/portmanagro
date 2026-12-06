@@ -18,7 +18,7 @@ Reuses header partial from themes/default
   {{-- Home page styles --}}
   <link rel="stylesheet" href="{{ asset('themes/default/assets/portmanagro/css/home.css') }}">
 
-  <link rel="icon" href="{{ asset('themes/default/assets/portmanagro/image/favicon.ico') }}" type="image/x-icon">
+  <link rel="icon" href="{{ getImageUrl($settings['store_icon'] ?? theme_asset('img/favicon.png')) }}" type="image/x-icon">
 </head>
 
 <body data-pg="home">

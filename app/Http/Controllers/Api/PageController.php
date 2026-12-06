@@ -94,6 +94,9 @@ class PageController extends Controller
             'f_image.max'   => 'That file is too big! Keep it under 2MB.',
         ]);
 
+        $validated['temp'] = (!empty($validated['temp']) && $validated['temp'] !== 'about')
+            ? $validated['temp']
+            : 'default';
         $validated['createdBy'] = Auth::user()->id;
         $validated['updatedBy'] = Auth::user()->id;
 

@@ -11,7 +11,7 @@
     <!-- History Start  -->
     <section class="bg-primary py-100 mission">
         <div class="container">
-            <div class="row row-cols-md-2 align-items-center gx-xl-5">
+            <div class="row @if (!empty($history?->data['image'])) row-cols-md-2 @endif align-items-center gx-xl-5">
                 <div class="">
                     <div class="pe-md-3">
                         <div class="d-inline-flex flex-column gap-2">
@@ -21,12 +21,14 @@
                         {!! $history->data['content'] !!}
                     </div>
                 </div>
-                <div class="">
-                    <div class="ps-md-3">
-                        <img src="{{ getImageCacheUrl($history->data['image'], 520, 507) }}" class="img-fluid w-100"
-                            alt="">
+                @if (!empty($history?->data['image']))
+                    <div class="">
+                        <div class="ps-md-3">
+                            <img src="{{ getImageCacheUrl($history->data['image'], 520, 507) }}" class="img-fluid w-100"
+                                alt="">
+                        </div>
                     </div>
-                </div>
+                @endif
             </div>
         </div>
     </section>

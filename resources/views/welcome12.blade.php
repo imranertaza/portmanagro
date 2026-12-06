@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>Aire</title>
-    <link rel="icon" href="https://ccart.test/storage/settings/store_icon/store_icon_1784450270_6a5c8cde59314.png" type="image/x-icon">
+    <link rel="icon" href="{{ getImageUrl($settings['store_icon'] ?? theme_asset('img/favicon.png')) }}" type="image/x-icon">
 
     <!-- Styles / Scripts -->
     <style>
