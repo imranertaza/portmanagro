@@ -91,18 +91,39 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('product_to_categories', function (Blueprint $table) {
-            $table->dropIndex('idx_p2c_category_product');
+            if (!Schema::hasIndex('product_to_categories', 'idx_p2c_category_fk')) {
+                $table->index('category_id', 'idx_p2c_category_fk');
+            }
+            if (Schema::hasIndex('product_to_categories', 'idx_p2c_category_product')) {
+                $table->dropIndex('idx_p2c_category_product');
+            }
         });
 
         Schema::table('products', function (Blueprint $table) {
-            $table->dropIndex('idx_products_status_featured_id');
-            $table->dropIndex('idx_products_status_sort_id');
-            $table->dropIndex('idx_products_status_price');
+            if (Schema::hasIndex('products', 'idx_products_status_featured_id')) {
+                $table->dropIndex('idx_products_status_featured_id');
+            }
+            if (Schema::hasIndex('products', 'idx_products_status_sort_id')) {
+                $table->dropIndex('idx_products_status_sort_id');
+            }
+            if (Schema::hasIndex('products', 'idx_products_status_price')) {
+                $table->dropIndex('idx_products_status_price');
+            }
         });
 
         Schema::table('product_filter_options', function (Blueprint $table) {
-            $table->dropIndex('idx_pfo_val_prod');
-            $table->dropIndex('idx_pfo_prod_val');
+            if (!Schema::hasIndex('product_filter_options', 'idx_pfo_val_fk')) {
+                $table->index('filter_option_value_id', 'idx_pfo_val_fk');
+            }
+        });
+
+        Schema::table('product_filter_options', function (Blueprint $table) {
+            if (Schema::hasIndex('product_filter_options', 'idx_pfo_val_prod')) {
+                $table->dropIndex('idx_pfo_val_prod');
+            }
+            if (Schema::hasIndex('product_filter_options', 'idx_pfo_prod_val')) {
+                $table->dropIndex('idx_pfo_prod_val');
+            }
         });
     }
 };
