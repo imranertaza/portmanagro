@@ -1,5 +1,5 @@
 @php
-  $footerSettings = \App\Models\Setting::allCached();
+  $footerSettings = $settings ?? [];
   $footerAddress = trim((string) (array_key_exists('address', $footerSettings) ? $footerSettings['address'] : ($settings['address'] ?? '')));
   $footerPhone = trim((string) (array_key_exists('phone', $footerSettings) ? $footerSettings['phone'] : ($settings['phone'] ?? '')));
   $footerPhoneHref = preg_replace('/[^0-9+]/', '', $footerPhone);
@@ -21,7 +21,7 @@
     <div class="fgrid">
       <div>
         <img src="{{ $footerLogoUrl }}" alt="{{ $footerBrandName }}">
-        <p>{{ $footerDescription !== '' ? $footerDescription : 'Natural honey, nuts and healthy foods from trusted farms to your home.' }}</p>
+        <p>{{ $footerDescription }}</p>
       </div>
       <div>
         <h4>Shop</h4>

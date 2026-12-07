@@ -1319,43 +1319,6 @@ class ProductController extends Controller
                 }
             }
 
-            // Save Product FAQs
-            if ($request->has('faqs')) {
-                $faqs = is_string($request->faqs) ? json_decode($request->faqs, true) : $request->faqs;
-                if (is_array($faqs)) {
-                    foreach ($faqs as $index => $faq) {
-                        if (!empty($faq['question']) || !empty($faq['answer'])) {
-                            $product->faqs()->create([
-                                'question'   => $faq['question'] ?? '',
-                                'answer'     => $faq['answer'] ?? '',
-                                'sort_order' => isset($faq['sort_order']) ? (int)$faq['sort_order'] : $index,
-                            ]);
-                        }
-                    }
-                }
-            }
-
-            // Update Product Applications
-            if ($request->has('applications')) {
-                $apps = is_string($request->applications) ? json_decode($request->applications, true) : $request->applications;
-                $product->applications()->delete();
-                if (is_array($apps)) {
-                    foreach ($apps as $index => $appItem) {
-                        if (!empty($appItem['title'])) {
-                            $product->applications()->create([
-                                'title'       => $appItem['title'] ?? '',
-                                'description' => $appItem['description'] ?? '',
-                                'badge'       => $appItem['badge'] ?? null,
-                                'image'       => $appItem['image'] ?? $appItem['bg_image'] ?? null,
-                                'bg_image'    => $appItem['bg_image'] ?? $appItem['image'] ?? null,
-                                'grid_width'  => $appItem['grid_width'] ?? ($index === 0 ? 'col-lg-8' : ($index === 1 ? 'col-lg-4' : 'col-12')),
-                                'sort_order'  => isset($appItem['sort_order']) ? (int)$appItem['sort_order'] : $index,
-                            ]);
-                        }
-                    }
-                }
-            }
-
             DB::commit();
             return ApiResponse::success(null, 'Products copied successfully');
         } catch (\Exception $e) {

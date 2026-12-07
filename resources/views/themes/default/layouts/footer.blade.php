@@ -1,5 +1,5 @@
 @php
-    $settings = \App\Models\Setting::allCached() ?: ($settings ?? []);
+    $settings = $settings ?? [];
     $layoutFooterAddress = trim((string) ($settings['address'] ?? ''));
     $layoutFooterEmail = trim((string) ($settings['email'] ?? ''));
     $layoutFooterPhone = trim((string) ($settings['phone'] ?? ''));
@@ -33,7 +33,7 @@
                             style="max-height: 52px; width: auto; max-width: 100%; object-fit: contain;">
                     </a>
                     <p class="fs-14 lh-lg text-muted-50 text-end mb-0">
-                        {{ $settings['footer_description'] ?? ($settings['footer_tagline'] ?? ($settings['footer_about'] ?? ($settings['site_description'] ?? 'Natural honey, nuts and healthy foods from trusted farms to your home.'))) }}
+                        {{ $settings['footer_description'] ?? '' }}
                     </p>
                 </div>
                 <div class="my-4">

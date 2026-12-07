@@ -22,8 +22,12 @@
     <!-- FontAwesome CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     
-    <link rel="icon" href="{{ getImageUrl($settings['store_icon']) }}" type="image/x-icon">
+    <link rel="icon" href="{{ getImageUrl($settings['store_icon'] ?? theme_asset('img/favicon.png')) }}" type="image/x-icon">
     @vite(['resources/web/assets/bootstrap-5.3.8-dist/css/bootstrap.min.css', 'resources/web/assets/css/style.css'])
+    @if (request()->routeIs('page.details'))
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{{ asset('themes/default/assets/css/portman-template.css') }}">
+    @endif
     {{-- Page-specific styles --}}
     @stack('styles')
     <style>
@@ -69,7 +73,11 @@
 </head>
 
 <body>
-    @include('layouts.partial.navbar')
+    @if (request()->routeIs('page.details'))
+        @include('themes.default.partials.header')
+    @else
+        @include('layouts.partial.navbar')
+    @endif
     <main>
         @if (request()->route()->getName() != 'home')
             <!-- Breadcrumb Section Start -->
@@ -82,7 +90,11 @@
         <!-- Breadcrumb Section Start -->
         @yield('content')
     </main>
-    @include('layouts.partial.footer')
+    @if (request()->routeIs('page.details'))
+        @include('themes.default.partials.footer')
+    @else
+        @include('layouts.partial.footer')
+    @endif
 
     {{-- Global Bootstrap JS --}}
     @if (request()->route()->getName() == 'home')

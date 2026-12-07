@@ -133,6 +133,9 @@ const fetchPage = async () => {
         const res = await axios.get(`/api/pages/${route.params.id}`);
         const normalized = Object.fromEntries(Object.entries(res.data.data).map(([key, value]) => [key, value ?? ""]));
         Object.assign(form, normalized);
+        if (!form.temp || form.temp === 'about') {
+            form.temp = 'default';
+        }
         if (form.f_image) {
             previews.value = [getImageCacheUrl(form.f_image)];
         }

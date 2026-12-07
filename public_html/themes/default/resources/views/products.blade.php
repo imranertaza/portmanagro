@@ -3,14 +3,18 @@
   $routeSlug = request()->route('slug');
   if (!$currentCategory && !empty($routeSlug)) {
     $currentCategory = \App\Models\ProductCategory::active()
-      ->where('slug', $routeSlug)
-      ->orWhere('category_name', 'like', str_replace('-', ' ', $routeSlug))
+      ->where(function ($q) use ($routeSlug) {
+        $q->where('slug', $routeSlug)
+          ->orWhere('category_name', 'like', str_replace('-', ' ', $routeSlug));
+      })
       ->first();
   } elseif (!$currentCategory && request()->filled('cat')) {
     $catParam = request()->get('cat');
     $currentCategory = \App\Models\ProductCategory::active()
-      ->where('category_name', $catParam)
-      ->orWhere('slug', $catParam)
+      ->where(function ($q) use ($catParam) {
+        $q->where('category_name', $catParam)
+          ->orWhere('slug', $catParam);
+      })
       ->first();
   }
 
@@ -48,7 +52,7 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;600&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('themes/default/assets/css/portman-template.css') }}">
-  <link rel="icon" href="{{ asset('themes/default/assets/portmanagro/image/favicon.ico') }}" type="image/x-icon">
+  <link rel="icon" href="{{ getImageUrl($settings['store_icon'] ?? theme_asset('img/favicon.png')) }}" type="image/x-icon">
 </head>
 
 <body data-pg="shop">
@@ -58,11 +62,23 @@
 
   @php
 
-    // Dynamic Category List with active products count
+    // Dynamic Category List (active root + active child categories) with active products count
     $categories = \App\Models\ProductCategory::active()
       ->where(function ($q) {
         $q->whereNull('parent_id')->orWhere('parent_id', 0);
       })
+      ->with([
+        'children' => function ($q) {
+          $q->active()
+            ->withCount([
+              'products' => function ($pq) {
+                $pq->where('status', 1);
+              }
+            ])
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('id', 'asc');
+        }
+      ])
       ->withCount([
         'products' => function ($q) {
           $q->where('status', 1);
@@ -300,6 +316,19 @@
             <a href="{{ $catLink }}" class="{{ $isActive ? 'on' : '' }}">
               {{ $cat->category_name }}<span>{{ $cat->products_count }}</span>
             </a>
+            @foreach(($cat->children ?? collect()) as $childCat)
+              @php
+                $isChildActive = (!empty($currentCategory) && $currentCategory->id === $childCat->id)
+                  || (!empty($categoryFilter) && (strcasecmp($categoryFilter, $childCat->category_name) === 0 || strcasecmp($categoryFilter, $childCat->slug) === 0));
+                $childBase = \Illuminate\Support\Facades\Route::has('category.show')
+                  ? route('category.show', $childCat->slug ?: $childCat->id)
+                  : url('/products?cat=' . urlencode($childCat->category_name));
+                $childLink = !empty($catParams) ? $childBase . (str_contains($childBase, '?') ? '&' : '?') . http_build_query($catParams) : $childBase;
+              @endphp
+              <a href="{{ $childLink }}" class="{{ $isChildActive ? 'on' : '' }}" style="padding-left: 22px; font-size: 13.5px;">
+                {{ $childCat->category_name }}<span>{{ $childCat->products_count }}</span>
+              </a>
+            @endforeach
           @endforeach
         </aside>
 
@@ -347,7 +376,8 @@
                     <span class="tag g">NEW</span>
                   @endif
                   @if($discountTag)
-                    <span class="tag" style="{{ $product->is_new ? 'left:auto;right:14px;' : '' }}">{{ $discountTag }}</span>
+                    <span class="tag"
+                      style="{{ $product->is_new ? 'left:auto;right:14px;' : '' }}">{{ $discountTag }}</span>
                   @elseif($featuredTag && !$product->is_new)
                     <span class="tag g">{{ $featuredTag }}</span>
                   @endif

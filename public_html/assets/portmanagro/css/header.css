@@ -45,20 +45,32 @@ header {
 }
 
 .head {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 560px) minmax(0, 1fr);
+  grid-template-areas: "logo search tools";
   align-items: center;
   gap: 40px;
   padding-top: 14px;
   padding-bottom: 14px;
 }
 
+.logo {
+  grid-area: logo;
+  width: fit-content;
+  min-width: 0;
+}
+
 .logo img {
   height: 60px;
+  max-width: 100%;
   display: block;
 }
 
 .search {
-  flex: 1;
+  grid-area: search;
+  width: 100%;
+  min-width: 0;
+  justify-self: center;
   display: flex;
   border: 2px solid var(--line);
   border-radius: 999px;
@@ -93,8 +105,12 @@ header {
 }
 
 .tools {
-  margin-left: auto;
+  grid-area: tools;
+  width: fit-content;
+  min-width: 0;
+  justify-self: end;
   display: flex;
+  justify-content: flex-end;
   gap: 26px;
   align-items: center;
   font-weight: 600;
@@ -150,18 +166,39 @@ nav a.sale {
   margin-left: auto;
 }
 
-@media (max-width: 1000px) {
-  .head {
-    flex-wrap: wrap;
+@media (max-width: 1100px) {
+ .head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "logo tools" "search search";
+    row-gap: 14px;
   }
 
   .search {
-    order: 3;
-    flex-basis: 100%;
-    max-width: none;
+    width: min(100%, 560px);
+    max-width: 560px;
+  }
+
+  .tools {
+    margin-left: 0;
   }
 
   nav .wrap {
     overflow: auto;
+  }
+}
+
+@media (max-width: 600px) {
+ .head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 20px;
+  }
+
+  .logo {
+    width: auto;
+  }
+
+  .tools {
+    margin-left: 0;
+    gap: 16px;
   }
 }
