@@ -45,6 +45,8 @@ class SettingsController extends Controller
             'address'             => 'sometimes|nullable|string|max:255',
             'email'               => 'sometimes|nullable|email|max:155',
             'phone'               => 'sometimes|nullable|string|max:50',
+            'phone_2'             => 'sometimes|nullable|string|max:50',
+            'phone_3'             => 'sometimes|nullable|string|max:50',
             'state'               => 'sometimes|nullable|string|max:50',
 
             // File Uploads

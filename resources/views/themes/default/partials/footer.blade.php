@@ -1,8 +1,16 @@
 @php
   $footerSettings = $settings ?? [];
   $footerAddress = trim((string) (array_key_exists('address', $footerSettings) ? $footerSettings['address'] : ($settings['address'] ?? '')));
-  $footerPhone = trim((string) (array_key_exists('phone', $footerSettings) ? $footerSettings['phone'] : ($settings['phone'] ?? '')));
-  $footerPhoneHref = preg_replace('/[^0-9+]/', '', $footerPhone);
+  $footerPhones = collect(['phone', 'phone_2', 'phone_3'])
+    ->map(function ($key) use ($footerSettings, $settings) {
+      $number = trim((string) (array_key_exists($key, $footerSettings) ? $footerSettings[$key] : ($settings[$key] ?? '')));
+      return [
+        'number' => $number,
+        'href' => preg_replace('/[^0-9+]/', '', $number),
+      ];
+    })
+    ->filter(fn ($item) => $item['number'] !== '')
+    ->values();
   $footerEmail = trim((string) (array_key_exists('email', $footerSettings) ? $footerSettings['email'] : ($settings['email'] ?? '')));
   $footerBrandName = trim((string) (array_key_exists('brand_name', $footerSettings) ? $footerSettings['brand_name'] : ($settings['brand_name'] ?? 'Portman Agro'))) ?: 'Portman Agro';
   $footerDescription = trim((string) (array_key_exists('footer_description', $footerSettings) ? $footerSettings['footer_description'] : ($settings['footer_description'] ?? '')));
@@ -126,13 +134,13 @@
         @if($footerAddress !== '')
           <a href="{{ url('/contact') }}">{{ $footerAddress }}</a>
         @endif
-        @if($footerPhone !== '')
-          @if($footerPhoneHref !== '')
-            <a href="tel:{{ $footerPhoneHref }}">{{ $footerPhone }}</a>
+        @foreach($footerPhones as $phoneItem)
+          @if($phoneItem['href'] !== '')
+            <a href="tel:{{ $phoneItem['href'] }}">{{ $phoneItem['number'] }}</a>
           @else
-            <a href="{{ url('/contact') }}">{{ $footerPhone }}</a>
+            <a href="{{ url('/contact') }}">{{ $phoneItem['number'] }}</a>
           @endif
-        @endif
+        @endforeach
         @if($footerEmail !== '')
           <a href="mailto:{{ $footerEmail }}">{{ $footerEmail }}</a>
         @endif
