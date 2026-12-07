@@ -107,6 +107,14 @@
                                 <input v-model="form.phone" type="text" class="form-control" />
                             </div>
                             <div class="col-md-6">
+                                <label class="form-label">Phone 2</label>
+                                <input v-model="form.phone_2" type="text" class="form-control" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone 3</label>
+                                <input v-model="form.phone_3" type="text" class="form-control" />
+                            </div>
+                            <div class="col-md-6">
                                 <label class="form-label">State</label>
                                 <input v-model="form.state" type="text" class="form-control" />
                             </div>
@@ -454,6 +462,8 @@ const form = ref({
     address: '',
     email: '',
     phone: '',
+    phone_2: '',
+    phone_3: '',
     state: '',
     brand_name: '',
     footer_description: '',

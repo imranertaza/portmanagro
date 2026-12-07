@@ -135,7 +135,20 @@ import Multiselect from '@vueform/multiselect';
 
 // Current route & menu ID from URL
 const route = useRoute()
-const menuId = route.params.id
+const currentMenuId = computed(() => {
+  const parsed = Number(route.params.id)
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null
+})
+
+const resolveMenuId = (explicitId = null) => {
+  if (explicitId !== null && explicitId !== undefined && explicitId !== '') {
+    const parsedExplicit = Number(explicitId)
+    if (Number.isInteger(parsedExplicit) && parsedExplicit > 0) {
+      return parsedExplicit
+    }
+  }
+  return currentMenuId.value
+}
 
 import { useNavigation } from '@/composables/useNavigation';
 const { goBack } = useNavigation();
@@ -145,10 +158,16 @@ const menuItems = ref([]);
 /**
  * Fetch menu items for the current menu
  */
-const fetchMenuItems = async (menuId = 1) => {
+const fetchMenuItems = async (targetMenuId = currentMenuId.value) => {
+  const resolvedMenuId = resolveMenuId(targetMenuId)
+  if (!resolvedMenuId) {
+    toast.error('Invalid or missing menu ID.')
+    return []
+  }
+
   try {
     const { data } = await axios.get('/api/menu-items', {
-      params: { menu_id: menuId }
+      params: { menu_id: resolvedMenuId }
     })
     return data.data
   } catch (err) {
@@ -236,11 +255,17 @@ const buildReorderPayload = (nodes, parentId = null) => {
  * Send reordered items to backend
  */
 const onReorder = async () => {
+  const resolvedMenuId = resolveMenuId()
+  if (!resolvedMenuId) {
+    toast.error('Invalid or missing menu ID.')
+    return
+  }
+
   try {
     const items = buildReorderPayload(menuItems.value)
 
     await axios.post('/api/menu-items/reorder', {
-      menu_id: menuId,
+      menu_id: resolvedMenuId,
       items
     })
     toast.success('Menu order updated successfully!')
@@ -303,7 +328,11 @@ const pagesOptions = computed(() => {
  * Load initial data on mount
  */
 onMounted(async () => {
-  menuItems.value = await fetchMenuItems(menuId)
+  if (!currentMenuId.value) {
+    toast.error('Invalid or missing menu ID.')
+  } else {
+    menuItems.value = await fetchMenuItems(currentMenuId.value)
+  }
   fetchCategories()
   fetchPages()
 })
@@ -327,9 +356,15 @@ const addMenu = async () => {
   const name = newMenuName.value.trim()
   if (!name) return
 
+  const resolvedMenuId = resolveMenuId()
+  if (!resolvedMenuId) {
+    toast.error('Invalid or missing menu ID.')
+    return
+  }
+
   try {
     const payload = {
-      menu_id: menuId,
+      menu_id: resolvedMenuId,
       parent_id: null,
       name,
       icon: '',
@@ -348,7 +383,7 @@ const addMenu = async () => {
     newMenuName.value = ''
     toast.success(`Menu "${name}" added successfully!`)
   } catch (err) {
-    toast.error('Failed to add menu.')
+    toast.validationError ? toast.validationError(err) : toast.error('Failed to add menu.')
   }
 }
 
@@ -359,9 +394,15 @@ const addSubmenu = async (parent) => {
   const name = (parent._newChildName || '').trim()
   if (!name) return
 
+  const resolvedMenuId = resolveMenuId(parent?.menu_id)
+  if (!resolvedMenuId) {
+    toast.error('Invalid or missing menu ID.')
+    return
+  }
+
   try {
     const payload = {
-      menu_id: parent.menu_id || 1,
+      menu_id: resolvedMenuId,
       parent_id: parent.id,
       name,
       icon: '',
@@ -381,7 +422,7 @@ const addSubmenu = async (parent) => {
     parent._newChildName = ''
     toast.success(`Submenu "${name}" added successfully!`)
   } catch (err) {
-    toast.error('Failed to add submenu.')
+    toast.validationError ? toast.validationError(err) : toast.error('Failed to add submenu.')
   }
 }
 

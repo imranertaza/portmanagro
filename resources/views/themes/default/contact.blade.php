@@ -74,7 +74,16 @@
         </div>
         <div class="ic">
           <h3>Call us</h3>
-          <p>{{ \App\Models\Setting::get('phone', '+880 1700-000000') }}<br>WhatsApp available</p>
+          @php
+            $contactPhones = collect(['phone', 'phone_2', 'phone_3'])
+              ->map(fn ($key) => trim((string) \App\Models\Setting::get($key, '')))
+              ->filter(fn ($num) => $num !== '')
+              ->values();
+            if ($contactPhones->isEmpty()) {
+              $contactPhones = collect(['+880 1700-000000']);
+            }
+          @endphp
+          <p>{!! $contactPhones->map(fn ($num) => e($num))->implode('<br>') !!}<br>WhatsApp available</p>
         </div>
         <div class="ic">
           <h3>Email us</h3>

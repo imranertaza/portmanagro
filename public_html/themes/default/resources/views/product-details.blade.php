@@ -435,7 +435,7 @@
         else if (!x.is_new && x.t) tags += `<span class="tag ${x.g ? 'g' : ''}" style="top:18px;left:18px;">${x.t}</span>`;
         const gallery = (Array.isArray(x.imgs) && x.imgs.length > 0) ? x.imgs : (x.img ? [x.img] : []);
         const imgContent = gallery.length > 0
-          ? `<img id="pd-main-img" src="${gallery[0]}" alt="${x.n}" style="width:100%;height:100%;max-height:100%;max-width:100%;object-fit:contain;object-position:center;display:block;">`
+          ? `<img id="pd-main-img" src="${gallery[0]}" alt="${x.n}" style="width:100%;height:100%;max-height:100%;max-width:100%;object-fit:cover;object-position:center;display:block;">`
           : `<svg viewBox="0 0 100 130"><use href="#${x.s}"/></svg>`;
         const thumbsHtml = gallery.length > 1
           ? `<div class="pd-thumbs" id="pd-thumbs">${gallery.map((u, idx) => `<button type="button" class="pd-thumb${idx === 0 ? ' active' : ''}" data-img="${u}" aria-label="View image ${idx + 1}"><img src="${u}" alt="${x.n} thumbnail ${idx + 1}"></button>`).join('')}</div>`
