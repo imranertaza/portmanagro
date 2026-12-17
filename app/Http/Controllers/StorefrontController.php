@@ -21,7 +21,7 @@ class StorefrontController extends Controller
      */
     public function index()
     {
-        $heroSlides = \App\Models\Slider::getByPlacement('banner_section');
+        $heroSlides = \App\Models\Slider::getActiveBanners();
 
         // Batch resolve and cache all homepage product sections in a single consolidated operation
         $homeProductSections = Cache::remember(Product::HOME_SECTIONS_CACHE_KEY, 3600, function () {

@@ -55,6 +55,22 @@ class Slider extends Model
     }
 
     /**
+     * Get every active slider for the homepage hero.
+     *
+     * Homepage banners are managed as individual slider records in the admin
+     * panel, so their placement key must not reduce the hero to a subset.
+     */
+    public static function getActiveBanners(int $ttl = 86400)
+    {
+        return Cache::remember('sliders_all_active', $ttl, function () {
+            return static::where('enabled', 1)
+                ->orderBy('order', 'asc')
+                ->orderBy('id', 'desc')
+                ->get();
+        });
+    }
+
+    /**
      * Get active sliders for a specific placement with caching.
      *
      * @param string $placement

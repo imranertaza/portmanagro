@@ -7,11 +7,14 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   @include('themes.default.partials.seo_meta')
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Open+Sans:wght@400;600&display=swap"
     rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('themes/default/assets/css/portman-template.css') }}">
-  <link rel="icon" href="{{ getImageUrl($settings['store_icon'] ?? theme_asset('img/favicon.png')) }}" type="image/x-icon">
+  <link rel="icon" href="{{ getImageUrl($settings['store_icon'] ?? theme_asset('img/favicon.png')) }}"
+    type="image/x-icon">
 </head>
 
 <body data-pg="home">
@@ -23,7 +26,7 @@
 
   <main>
     @php
-      $heroSlides = ($heroSlides ?? \App\Models\Slider::getByPlacement('banner_section'))->values();
+      $heroSlides = ($heroSlides ?? \App\Models\Slider::getActiveBanners())->values();
     @endphp
     @if($heroSlides->isNotEmpty())
       <section class="hero" id="hero-slider" aria-label="Featured banners">
@@ -49,7 +52,16 @@
               $slideImgUrl = trim((string) ($slide->image_url ?? ''));
             @endphp
             <div class="hero-slide{{ $slideIdx === 0 ? ' is-active' : '' }}" data-slide-index="{{ $slideIdx }}">
-              <div class="wrap">
+              <div class="hero-art">
+                @if($slideImgUrl !== '')
+                  <div class="hero-img-frame">
+                    <img class="hero-slide-img" data-anim="image" src="{{ $slideImgUrl }}"
+                      alt="{{ $slideTitle !== '' ? $slideTitle : 'Banner slide ' . ($slideIdx + 1) }}"
+                      loading="{{ $slideIdx === 0 ? 'eager' : 'lazy' }}">
+                  </div>
+                @endif
+              </div>
+              <div class="hero-content-wrap">
                 <div class="hero-content">
                   @if($slideSubtitle !== '')
                     <span class="hero-eyebrow" data-anim="subtitle">{{ $slideSubtitle }}</span>
@@ -67,17 +79,6 @@
                   @if($slideButtonText !== '')
                     <a class="btn primary" data-anim="cta" href="{{ $slideHref }}" @if($slideExternal) target="_blank"
                     rel="noopener noreferrer" @endif>{{ $slideButtonText }}</a>
-                  @endif
-                </div>
-                <div class="hero-art">
-                  <div class="disc" aria-hidden="true"></div>
-                  <div class="disc in" aria-hidden="true"></div>
-                  @if($slideImgUrl !== '')
-                    <div class="hero-img-frame">
-                      <img class="hero-slide-img" data-anim="image" src="{{ $slideImgUrl }}"
-                        alt="{{ $slideTitle !== '' ? $slideTitle : 'Banner slide ' . ($slideIdx + 1) }}"
-                        loading="{{ $slideIdx === 0 ? 'eager' : 'lazy' }}">
-                    </div>
                   @endif
                 </div>
               </div>
@@ -242,13 +243,17 @@
       })->values();
 
       $categoriesList = $productCategories ?? ($categories ?? null);
-      if ($categoriesList === null) {
+      if ($categoriesList === null || ($categoriesList->isNotEmpty() && !array_key_exists('active_products_count', $categoriesList->first()->getAttributes()))) {
+        \Illuminate\Support\Facades\Cache::forget('home_shop_by_category_list');
         $categoriesList = \Illuminate\Support\Facades\Cache::remember('home_shop_by_category_list', 3600, function () {
           return \App\Models\ProductCategory::active()
             ->where(function ($q) {
               $q->whereNull('parent_id')->orWhere('parent_id', 0);
             })
             ->with('icon')
+            ->withCount(['products as active_products_count' => function ($q) {
+              $q->where('products.status', 1);
+            }])
             ->orderBy('sort_order', 'asc')
             ->orderBy('id', 'asc')
             ->get();
@@ -256,15 +261,18 @@
       }
     @endphp
 
-    <section class="block">
+    <section class="block category-showcase">
       <div class="wrap">
         <div class="sec-head">
-          <h2>Shop by category</h2>
+          <div>
+            <span class="tag g"
+              style="position:static;display:inline-block;margin-bottom:8px;font-size:11px;padding:3px 10px;text-transform:uppercase;letter-spacing:0.5px;">Category</span>
+            <h2>Shop by Category</h2>
+          </div>
         </div>
         <div class="cats">
           @forelse($categoriesList as $category)
             @php
-              $colorIndex = ($loop->index % 4) + 1;
               $defaultIcons = ['jar', 'bag', 'pack', 'bottle'];
               $iconRef = $defaultIcons[$loop->index % 4];
               if (!empty($category->icon_class) && !str_contains($category->icon_class, ' ')) {
@@ -274,27 +282,32 @@
                 ? route('category.show', $category->slug ?: $category->id)
                 : url('/products?cat=' . urlencode($category->category_name));
             @endphp
-            <a class="cat c{{ $colorIndex }}" href="{{ $catUrl }}" @if(!empty($category->bg_color))
-            style="background: {{ $category->bg_color }}" @endif>
-              @if(!empty($category->image))
-                <img src="{{ getImagePath($category->image) }}" alt="{{ $category->category_name }}"
-                  style="position:absolute;right:10px;top:14px;width:120px;height:120px;object-fit:contain;opacity:.9;pointer-events:none;">
-              @elseif(!empty($category->icon_class) && str_contains($category->icon_class, '<svg'))
-                {!! $category->icon_class !!}
-              @elseif(!empty($category->icon_class) && str_contains($category->icon_class, ' '))
-                <i class="{{ $category->icon_class }}"
-                  style="font-size:48px;position:absolute;right:20px;top:20px;opacity:.8"></i>
-              @else
-                <svg>
-                  <use href="#{{ $iconRef }}" />
-                </svg>
-              @endif
-              <h3>{{ $category->category_name }}</h3>
-              @if(!empty($category->description))
-                <span>{{ \Illuminate\Support\Str::limit($category->description, 50) }}</span>
-              @elseif(!empty($category->meta_description))
-                <span>{{ \Illuminate\Support\Str::limit($category->meta_description, 50) }}</span>
-              @endif
+            <a class="cat" href="{{ $catUrl }}">
+              <div class="cat-bg">
+                @if(!empty($category->image))
+                  <img src="{{ getImagePath($category->image) }}" alt="{{ $category->category_name }}" loading="lazy">
+                @elseif(!empty($category->icon_class) && str_contains($category->icon_class, '<svg'))
+                  {!! $category->icon_class !!}
+                @elseif(!empty($category->icon_class) && str_contains($category->icon_class, ' '))
+                  <i class="{{ $category->icon_class }}" aria-hidden="true"></i>
+                @else
+                  <svg aria-hidden="true">
+                    <use href="#{{ $iconRef }}" />
+                  </svg>
+                @endif
+              </div>
+              <div class="cat-footer">
+                <div class="cat-text">
+                  <span class="cat-eyebrow">{{ $category->category_name }} ({{ (int) ($category->active_products_count ?? 0) }})</span>
+                  <h3>{{ $category->category_name }}</h3>
+                </div>
+                <span class="cat-arrow" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14" />
+                    <path d="M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+              </div>
             </a>
           @empty
             <div class="empty-state"
@@ -317,7 +330,8 @@
             <h2>{{ $bestSellingTitle }}</h2>
             @if(!empty($bestSellingSubtitle))
               <p style="color:var(--muted);font-size:15px;margin-top:6px;max-width:650px;line-height:1.5;">
-                {{ $bestSellingSubtitle }}</p>
+                {{ $bestSellingSubtitle }}
+              </p>
             @endif
           </div>
           <a href="{{ url('/products') }}">View all products</a>
@@ -397,10 +411,8 @@
     <section class="block" id="story">
       <div class="wrap">
         <div class="story">
-          <div class="vis"><img
-                src="{{ getImageUrl($settings['store_logo'] ?? theme_asset('img/logo.png')) }}"
-                loading="lazy"                
-              alt="Portman Dairy &amp; Agro logo"></div>
+          <div class="vis"><img src="{{ asset('themes/default/assets/image/grown-on-our-land-image.jpeg') }}"
+              loading="lazy" alt="Grown on our land. Packed by our hands."></div>
           <div>
             <h2>Grown on our land. Packed by our hands.</h2>
             <p>Portman Dairy &amp; Agro works directly with local farmers and beekeepers, so what reaches your table is
@@ -849,6 +861,36 @@
         titleEl.innerHTML = words.map((w) => `<span class="hero-word-wrap"><span class="hero-word">${w}</span></span>`).join(' ');
         titleEl.dataset.splitDone = '1';
       });
+
+      const syncHeroTitleGradients = () => {
+        slides.forEach((slideEl) => {
+          const titleEl = slideEl.querySelector('[data-anim="title"]');
+          if (!titleEl) return;
+          const titleRect = titleEl.getBoundingClientRect();
+          const wraps = Array.from(titleEl.querySelectorAll('.hero-word-wrap'));
+          if (!wraps.length) return;
+          let maxRight = 0;
+          wraps.forEach((wrap) => {
+            const r = wrap.getBoundingClientRect();
+            maxRight = Math.max(maxRight, r.right - titleRect.left);
+          });
+          const spanWidth = Math.max(maxRight, 1);
+          wraps.forEach((wrap) => {
+            const word = wrap.querySelector('.hero-word');
+            if (!word) return;
+            const r = wrap.getBoundingClientRect();
+            const offsetX = r.left - titleRect.left;
+            word.style.backgroundSize = `${spanWidth}px 100%`;
+            word.style.backgroundPosition = `${-offsetX}px 0`;
+          });
+        });
+      };
+
+      syncHeroTitleGradients();
+      window.addEventListener('resize', syncHeroTitleGradients);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncHeroTitleGradients).catch(() => {});
+      }
 
       const stopRunningAnimations = () => {
         while (activeControls.length) {

@@ -12,15 +12,15 @@
                     <h2>{{ $page->short_des }}</h2>
                 @endif
                 @if ($page->page_description)
-                    <div class="page-description">
+                    <div class="page-description js-read-more" data-limit="332">
                         {!! $page->page_description !!}
                     </div>
                 @endif
                 <a class="btn primary" href="{{ url('/products') }}">Shop our products</a>
             </div>
             @if (!empty($page->f_image))
-                <div class="box2" style="text-align:center;background:var(--mint);padding:50px">
-                    <img src="{{ getImageUrl($page->f_image, null, null, ['raw' => true]) }}" alt="{{ $page->page_title }}" style="width:80%">
+                <div class="box2" style="text-align:center;background:var(--mint);padding:50px;height:384px;">
+                    <img src="{{ getImageUrl($page->f_image, null, null, ['raw' => true]) }}" alt="{{ $page->page_title }}" style="width:100%;height:100%;object-fit:cover;border-radius:14px;display:block">
                 </div>
             @endif
         </div>
@@ -69,4 +69,9 @@
             }
         </style>
     @endpush
+@push('scripts')
+    @if ($template === 'default')
+        @include('themes.default.partials.read_more')
+    @endif
+@endpush
 @endsection

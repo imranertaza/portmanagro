@@ -294,7 +294,7 @@
               $allParams['q'] = $searchQuery;
             if (!empty($sortOrder))
               $allParams['sort'] = $sortOrder;
-            $allUrl = url('/products') . (!empty($allParams) ? '?' . http_build_query($allParams) : '');
+            $allUrl = url('/products');
           @endphp
           <a href="{{ $allUrl }}" class="{{ empty($categoryFilter) ? 'on' : '' }}">
             All products<span>{{ $totalProductsCount }}</span>
@@ -304,8 +304,6 @@
               $isActive = (!empty($currentCategory) && $currentCategory->id === $cat->id)
                 || (!empty($categoryFilter) && (strcasecmp($categoryFilter, $cat->category_name) === 0 || strcasecmp($categoryFilter, $cat->slug) === 0));
               $catParams = [];
-              if (!empty($searchQuery))
-                $catParams['q'] = $searchQuery;
               if (!empty($sortOrder))
                 $catParams['sort'] = $sortOrder;
               $catBase = \Illuminate\Support\Facades\Route::has('category.show')

@@ -181,12 +181,15 @@ Route::controller(\App\Http\Controllers\StorefrontController::class)->group(func
                     $q->whereNull('parent_id')->orWhere('parent_id', 0);
                 })
                 ->with('icon')
+                ->withCount(['products as active_products_count' => function ($q) {
+                    $q->where('products.status', 1);
+                }])
                 ->orderBy('sort_order', 'asc')
                 ->orderBy('id', 'asc')
                 ->get();
         });
 
-        $heroSlides = \App\Models\Slider::getByPlacement('banner_section');
+        $heroSlides = \App\Models\Slider::getActiveBanners();
 
         return \theme_view('index', [
             'heroSlides'           => $heroSlides,
