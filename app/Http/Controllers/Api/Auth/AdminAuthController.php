@@ -34,8 +34,7 @@ class AdminAuthController extends Controller
         $request->validate(['email' => 'required|email', 'password' => 'required']);
 
         $isHttpOnly = filter_var(env('IS_HTTPONLY', false), FILTER_VALIDATE_BOOLEAN);
-
-        if ($isHttpOnly) {
+        if ($isHttpOnly==true) {
             if (Auth::guard('web')->attempt($request->only('email', 'password'))) {
                 $admin = Auth::guard('web')->user();
                 $request->session()->regenerate();

@@ -49,6 +49,36 @@ Route::get('/clear', function () {
     ]);
 });
 
+
+// 1. Migrate Refresh + Seed
+Route::get('/migrate-refresh-seed', function () {
+    Artisan::call('migrate:refresh', [
+        '--seed' => true,
+        '--force' => true,
+    ]);
+
+    return nl2br(Artisan::output());
+});
+
+// 2. Only Migrate
+Route::get('/migrate', function () {
+    Artisan::call('migrate', [
+        '--force' => true,
+    ]);
+
+    return nl2br(Artisan::output());
+});
+
+// 3. Only Seed
+Route::get('/seed', function () {
+    Artisan::call('db:seed', [
+        '--force' => true,
+    ]);
+
+    return nl2br(Artisan::output());
+});
+
+
 // Rebuild Theme CSS Bundle On-Demand
 Route::get('/build-css', function () {
     $cssBundleBytes = function_exists('rebuild_theme_css_bundle') ? rebuild_theme_css_bundle() : 0;
