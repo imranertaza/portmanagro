@@ -47,12 +47,14 @@
           @if (!empty($sectionTitle) && !str_contains($pageDescription, '<h2') && !str_contains($pageDescription, '<h1'))
             <h2>{{ $sectionTitle }}</h2>
           @endif
-          {!! $pageDescription !!}
+          <div class="page-description js-read-more" data-limit="332">
+            {!! $pageDescription !!}
+          </div>
           <a class="btn primary" href="{{ url('/products') }}">Shop our products</a>
         </div>
         @if (!empty($aboutPage?->f_image))
-          <div class="box2" style="text-align:center;background:var(--mint);padding:50px">
-            <img src="{{ getImageUrl($aboutPage->f_image, null, null, ['raw' => true]) }}" alt="{{ $pageTitle }}" style="width:80%">
+          <div class="box2" style="text-align:center;background:var(--mint);padding:50px;height:384px;">
+            <img src="{{ getImageUrl($aboutPage->f_image, null, null, ['raw' => true]) }}" alt="{{ $pageTitle }}" style="width:100%;height:100%;object-fit:cover;border-radius:14px;display:block">
           </div>
         @endif
       </div>
@@ -247,6 +249,7 @@
 
     commit();
   </script>
+  @include('themes.default.partials.read_more')
 </body>
 
 </html>

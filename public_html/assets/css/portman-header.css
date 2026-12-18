@@ -48,8 +48,8 @@ header {
   display: flex;
   align-items: center;
   gap: 40px;
-  padding-top: 14px;
-  padding-bottom: 14px;
+  padding-top: 4px;
+  padding-bottom: 4px;
 }
 
 .logo img {

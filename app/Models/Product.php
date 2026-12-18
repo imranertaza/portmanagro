@@ -61,6 +61,7 @@ class Product extends Model
         Cache::forget('site_default_featured_products');
         Cache::forget('total_active_products_count');
         Cache::forget('filter_steps_data_v9');
+        Cache::forget('home_shop_by_category_list');
 
         // Legacy individual section keys for backward compatibility
         Cache::forget('home_best_selling_products');
