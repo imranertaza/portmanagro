@@ -41,6 +41,14 @@ export default defineConfig({
             "@jaxtheprime/vue3-dropzone": "/resources/js/components/DropzoneWrapper.vue",
         },
     },
+    server: {
+        host: '0.0.0.0',
+        port: 5173,
+        strictPort: true,
+        hmr: {
+            host: 'test.portmanagro.com',
+        },
+    },
 });
 
 //bato top button
