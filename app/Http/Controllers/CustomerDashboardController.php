@@ -24,13 +24,36 @@ class CustomerDashboardController extends Controller
     public function dashboard()
     {
         $customer = Auth::guard('customer')->user();
-        $orders = Order::with('orderStatus')
-            ->where('customer_id', $customer->id)
+        $baseQuery = Order::where('customer_id', $customer->id);
+
+        $orders = (clone $baseQuery)
+            ->with('orderStatus')
             ->latest('id')
             ->limit(5)
             ->get();
 
-        return \theme_view('customer.dashboard', compact('customer', 'orders'));
+        $totalOrders = (clone $baseQuery)->count();
+        $activeOrders = (clone $baseQuery)->whereIn('status', [1, 2, 3, 15])->count();
+        $completedOrders = (clone $baseQuery)->where('status', 5)->count();
+        $totalSpent = (float) (clone $baseQuery)
+            ->whereNotIn('status', [7, 8, 9, 10, 11, 12, 13, 14, 16])
+            ->selectRaw('COALESCE(SUM(CASE WHEN final_amount > 0 THEN final_amount ELSE total END), 0) as spent')
+            ->value('spent');
+
+        $wishlistRaw = json_decode($customer->wishlist ?? '[]', true);
+        $wishlistCount = is_array($wishlistRaw) ? count($wishlistRaw) : 0;
+        $pointsBalance = (int) ($customer->point ?? 0);
+
+        $stats = [
+            'total_orders'     => $totalOrders,
+            'active_orders'    => $activeOrders,
+            'completed_orders' => $completedOrders,
+            'total_spent'      => $totalSpent,
+            'wishlist_count'   => $wishlistCount,
+            'points_balance'   => $pointsBalance,
+        ];
+
+        return \theme_view('customer.dashboard', compact('customer', 'orders', 'stats'));
     }
 
     /**
@@ -111,7 +134,7 @@ class CustomerDashboardController extends Controller
         $customer->firstname = trim($request->firstname);
         $customer->lastname  = trim($request->lastname);
         $customer->email     = Str::lower(trim($request->email));
-        $customer->phone     = $request->phone;
+        $customer->phone     = trim((string) ($request->phone ?? ''));
 
         // Change password if provided
         if ($request->filled('new_password')) {

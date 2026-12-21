@@ -35,10 +35,10 @@
                                 <span class="fs-13 text-uppercase tracking-wider opacity-75 fw-semibold">Current Wallet Balance</span>
                                 <i class="bi bi-wallet2 fs-24"></i>
                             </div>
-                            <h1 class="fw-extrabold mb-3 fs-36">${{ number_format($customer->balance ?? 0.00, 2) }}</h1>
-                            <div class="d-flex align-items-center justify-content-between pt-3 border-top border-white border-opacity-25 fs-13">
-                                <span>Account Holder: <strong>{{ $customer->firstname }} {{ $customer->lastname }}</strong></span>
-                                <button type="button" class="btn btn-light btn-sm rounded-pill fw-bold text-primary px-3 fs-12 shadow-sm" data-bs-toggle="modal" data-bs-target="#addFundsModal">
+                            <h1 class="fw-extrabold mb-3 fs-2 text-break">${{ number_format($customer->balance ?? 0.00, 2) }}</h1>
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 border-top border-white border-opacity-25 fs-13">
+                                <span class="text-break">Account Holder: <strong>{{ $customer->firstname }} {{ $customer->lastname }}</strong></span>
+                                <button type="button" class="btn btn-light btn-sm rounded-pill fw-bold text-primary px-3 fs-12 shadow-sm flex-shrink-0" data-bs-toggle="modal" data-bs-target="#addFundsModal">
                                     <i class="bi bi-plus-circle me-1"></i> Add Funds
                                 </button>
                             </div>
@@ -77,10 +77,10 @@
                 </div>
 
                 <!-- Recent Fund Requests -->
-                <div class="card border-light-subtle shadow-sm rounded-4 bg-white p-4">
-                    <div class="d-flex align-items-center justify-content-between mb-4">
+                <div class="card border-light-subtle shadow-sm rounded-4 bg-white p-3 p-sm-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
                         <h4 class="fw-bold text-dark mb-0 fs-18">Deposit & Fund Requests</h4>
-                        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold fs-13" data-bs-toggle="modal" data-bs-target="#addFundsModal">
+                        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold fs-13 flex-shrink-0" data-bs-toggle="modal" data-bs-target="#addFundsModal">
                             <i class="bi bi-plus-lg me-1"></i> New Request
                         </button>
                     </div>

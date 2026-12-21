@@ -117,7 +117,7 @@
                                                         <strong>{{ order.payment_firstname }} {{ order.payment_lastname }}</strong><br />
                                                         {{ order.payment_address_1 }}<br />
                                                         <span v-if="order.payment_address_2">{{ order.payment_address_2 }}<br /></span>
-                                                        City: {{ order.payment_city }} - Postcode: {{ order.payment_postcode }}<br />
+                                                        City: {{ order.payment_city }}<span v-if="order.payment_postcode"> - Postcode: {{ order.payment_postcode }}</span><br />
                                                         Country: {{ order.payment_country || 'Unknown' }}<br />
                                                         Phone: {{ order.payment_phone }}<br />
                                                         Email: {{ order.payment_email }}
@@ -135,7 +135,7 @@
                                                         <strong>{{ order.shipping_firstname }} {{ order.shipping_lastname }}</strong><br />
                                                         {{ order.shipping_address_1 }}<br />
                                                         <span v-if="order.shipping_address_2">{{ order.shipping_address_2 }}<br /></span>
-                                                        City: {{ order.shipping_city }} - Postcode: {{ order.shipping_postcode }}<br />
+                                                        City: {{ order.shipping_city }}<span v-if="order.shipping_postcode"> - Postcode: {{ order.shipping_postcode }}</span><br />
                                                         Country: {{ order.shipping_country || 'Unknown' }}<br />
                                                         Phone: {{ order.shipping_phone }}<br />
                                                         Method: {{ order.shipping_method || 'N/A' }}
@@ -312,8 +312,16 @@
         <!-- Invoice Header -->
         <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
             <div>
-                <h2 class="font-weight-bold text-primary mb-1">PORT MANAGRO</h2>
-                <p class="text-muted mb-0 small">123 Business Road, Suite 100<br/>Dhaka, Bangladesh<br/>Phone: +880123456789</p>
+                <img v-if="invoiceSettings.store_logo"
+                    :src="getImagePath(invoiceSettings.store_logo)"
+                    :alt="invoiceSettings.company_name || 'Portman Agro'"
+                    style="display:block;max-width:220px;max-height:60px;width:auto;height:auto;object-fit:contain;object-position:left center;margin-bottom:6px;" />
+                <h2 v-else class="font-weight-bold text-primary mb-1">{{ invoiceSettings.company_name || 'Portman Agro' }}</h2>
+                <p class="text-muted mb-0 small">
+                    <span v-if="invoiceSettings.address">{{ invoiceSettings.address }}<br/></span>
+                    <span v-if="invoiceSettings.phone">Phone: {{ invoiceSettings.phone }}<br/></span>
+                    <span v-if="invoiceSettings.email">Email: {{ invoiceSettings.email }}</span>
+                </p>
             </div>
             <div class="text-right">
                 <h3 class="font-weight-bold mb-1">INVOICE</h3>
@@ -330,8 +338,8 @@
                     <strong>{{ order.payment_firstname }} {{ order.payment_lastname }}</strong><br/>
                     {{ order.payment_address_1 }}<br/>
                     <span v-if="order.payment_address_2">{{ order.payment_address_2 }}<br/></span>
-                    City: {{ order.payment_city }} - Postcode: {{ order.payment_postcode }}<br/>
-                    Country: {{ order.payment_country || 'Bangladesh' }}<br/>
+                    City: {{ order.payment_city }}<span v-if="order.payment_postcode"> - Postcode: {{ order.payment_postcode }}</span><br/>
+                    Country: {{ order.payment_country || 'N/A' }}<br/>
                     Phone: {{ order.payment_phone }}<br/>
                     Email: {{ order.payment_email }}
                 </p>
@@ -342,8 +350,8 @@
                     <strong>{{ order.shipping_firstname }} {{ order.shipping_lastname }}</strong><br/>
                     {{ order.shipping_address_1 }}<br/>
                     <span v-if="order.shipping_address_2">{{ order.shipping_address_2 }}<br/></span>
-                    City: {{ order.shipping_city }} - Postcode: {{ order.shipping_postcode }}<br/>
-                    Country: {{ order.shipping_country || 'Bangladesh' }}<br/>
+                    City: {{ order.shipping_city }}<span v-if="order.shipping_postcode"> - Postcode: {{ order.shipping_postcode }}</span><br/>
+                    Country: {{ order.shipping_country || 'N/A' }}<br/>
                     Phone: {{ order.shipping_phone }}
                 </p>
             </div>
@@ -414,8 +422,8 @@
 
         <!-- Invoice Footer -->
         <div class="text-center mt-5 pt-4 border-top">
-            <h5 class="font-weight-bold">Thank you for shopping with us!</h5>
-            <p class="text-muted small">If you have any questions about this invoice, please contact support@c-cart.com</p>
+            <h5 class="font-weight-bold">Thank you for shopping with {{ invoiceSettings.company_name || 'Portman Agro' }}!</h5>
+            <p class="text-muted small" v-if="invoiceSettings.email">If you have any questions about this invoice, please contact {{ invoiceSettings.email }}</p>
         </div>
     </div>
 
@@ -441,7 +449,7 @@ import axios from 'axios';
 import { onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useToast } from '@/composables/useToast';
-import { getImageCacheUrl } from '@/layouts/helpers/helpers';
+import { getImageCacheUrl, getImagePath } from '@/layouts/helpers/helpers';
 
 const route = useRoute();
 const router = useRouter();
@@ -470,6 +478,7 @@ const closeImageModal = () => {
 
 const order = ref({});
 const statuses = ref([]);
+const invoiceSettings = ref({ company_name: 'Portman Agro', store_logo: null, email: '', phone: '', address: '' });
 
 const submittingPayment = ref(false);
 const submittingPoints = ref(false);
@@ -495,6 +504,7 @@ const fetchDetails = async () => {
         const res = await axios.get(`/api/orders/${orderId.value}`);
         order.value = res.data.data.order;
         statuses.value = res.data.data.statuses;
+        invoiceSettings.value = { ...invoiceSettings.value, ...(res.data.data.settings || {}) };
 
         paymentStatusForm.status = order.value.payment_status;
         historyForm.order_status_id = order.value.status;
@@ -576,7 +586,19 @@ const formatTimelineDate = (dateStr) => {
 };
 
 const printInvoice = () => {
+    const previousTitle = document.title;
+    const brandName = (invoiceSettings.value.company_name || '').trim();
+    
+    if (brandName) {
+        document.title = brandName;
+    }
+    const restoreTitle = () => {
+        document.title = previousTitle;
+        window.removeEventListener('afterprint', restoreTitle);
+    };
+    window.addEventListener('afterprint', restoreTitle);
     window.print();
+    setTimeout(restoreTitle, 1000);
 };
 </script>
 
@@ -718,5 +740,15 @@ const printInvoice = () => {
 }
 .cursor-pointer {
     cursor: pointer;
+}
+</style>
+
+<style>
+@media print {
+    body:has(.print-invoice-area) .main-footer,
+    body:has(.print-invoice-area) .main-header,
+    body:has(.print-invoice-area) .main-sidebar {
+        display: none !important;
+    }
 }
 </style>

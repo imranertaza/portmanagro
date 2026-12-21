@@ -24,7 +24,17 @@
                 style="max-width: 100%;">{{ $sidebarCustomer->email }}</span>
         </div>
 
+        <!-- Mobile Toggle -->
+        <div class="d-lg-none d-flex align-items-center justify-content-between pb-2 mb-2 border-bottom">
+            <span class="fw-bold text-dark fs-14 text-truncate me-2">{{ $sidebarCustomer->firstname }} {{ $sidebarCustomer->lastname }}</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-semibold flex-shrink-0"
+                data-bs-toggle="collapse" data-bs-target="#legacyCustomerNav" aria-expanded="false" aria-controls="legacyCustomerNav">
+                <i class="bi bi-list me-1"></i> Menu
+            </button>
+        </div>
+
         <!-- Navigation Links -->
+        <div class="collapse d-lg-block" id="legacyCustomerNav">
         <nav class="nav flex-column gap-1">
             <a class="nav-link rounded-3 px-3 py-2 fs-14 fw-semibold {{ $currentRoute == 'customer.dashboard' ? 'active' : 'text-dark' }}"
                 href="{{ route('customer.dashboard') }}"
@@ -66,5 +76,6 @@
                 </button>
             </form>
         </nav>
+        </div>
     </div>
 @endif

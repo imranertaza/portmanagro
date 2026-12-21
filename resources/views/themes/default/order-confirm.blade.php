@@ -234,7 +234,10 @@
                     @if(!empty($order->shipping_address_2 ?: $order->payment_address_2))
                       <br>{{ $order->shipping_address_2 ?: $order->payment_address_2 }}
                     @endif
-                    <br>{{ $order->shipping_city ?: $order->payment_city }}, {{ $order->shipping_postcode ?: $order->payment_postcode }}
+                    @php
+                      $confirmPostcode = trim((string) ($order->shipping_postcode ?: $order->payment_postcode));
+                    @endphp
+                    <br>{{ $order->shipping_city ?: $order->payment_city }}{{ $confirmPostcode !== '' ? ', ' . $confirmPostcode : '' }}
                     <br>{{ $order->shipping_country ?: $order->payment_country }}
                   </div>
                   <div style="font-size: 13.5px; color: var(--muted); margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(0,0,0,0.1);">

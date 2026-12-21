@@ -13,9 +13,9 @@
 
             <!-- Points Content -->
             <div class="col-lg-9">
-                <div class="card border-light-subtle shadow-sm rounded-4 bg-white p-4">
-                    <div class="d-flex align-items-center justify-content-between mb-4">
-                        <div>
+                <div class="card border-light-subtle shadow-sm rounded-4 bg-white p-3 p-sm-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                        <div class="min-w-0">
                             <h4 class="fw-bold text-dark mb-1 fs-18"><i class="bi bi-award text-primary me-2"></i>Point History</h4>
                             <p class="text-muted fs-13 mb-0">Track your loyalty reward points earned and redeemed</p>
                         </div>

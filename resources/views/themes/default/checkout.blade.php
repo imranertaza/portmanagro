@@ -41,7 +41,10 @@
       $discount = min($discount, $subtotal + $shippingCharge);
     }
     $finalAmount = $finalAmount ?? max(0, $subtotal + $shippingCharge - $discount);
-    $defaultCountryId = $countries->firstWhere('iso_code_2', 'BD')->id ?? ($countries->first()->id ?? 18);
+    $defaultCountryId = optional($countries->firstWhere('iso_code_2', 'BD'))->id
+      ?? optional($countries->first())->id
+      ?? '';
+    $selectedCountryId = old('payment_country_id', $defaultCountryId);
 
     // Dynamic product catalog mapping for cart retrieval
     $dbProducts = \App\Models\Product::with(['categories', 'special', 'productOptions.option', 'productOptions.optionValue'])->where('status', 1)->get();
@@ -173,6 +176,23 @@
             </select>
           </label>
 
+          <label>Country
+            <select name="payment_country_id" id="payment_country_id" required>
+              <option value="">Select country</option>
+              @foreach($countries as $country)
+                <option value="{{ $country->id }}" {{ (string) $selectedCountryId === (string) $country->id ? 'selected' : '' }}>
+                  {{ $country->name }}
+                </option>
+              @endforeach
+            </select>
+          </label>
+
+          <label>Postal Code
+            <input type="text" name="zip" id="zip"
+              value="{{ old('zip', $customer ? ($customer->postcode ?? '') : '') }}"
+              placeholder="e.g. 1205 or SW1A 1AA" maxlength="10" autocomplete="postal-code" required>
+          </label>
+
           <label class="full">Full address
             <input required name="address_1"
               value="{{ old('address_1', $customer ? ($customer->address_1 ?? $customer->address) : '') }}"
@@ -184,11 +204,7 @@
           </label>
 
           <!-- Hidden default fields required by CheckoutController -->
-          <input type="hidden" name="payment_country_id" id="payment_country_id"
-            value="{{ old('payment_country_id', $defaultCountryId) }}">
           <input type="hidden" name="address_2" value="{{ old('address_2', '') }}">
-          <input type="hidden" name="zip"
-            value="{{ old('zip', $customer ? ($customer->postcode ?: '1200') : '1200') }}">
           <h3>Shipping method</h3>
           <div class="pay full" id="shipping_methods_container" style="margin-bottom: 20px;">
             @php
@@ -751,7 +767,17 @@
       // Connect zone loading
       const countryEl = document.getElementById('payment_country_id');
       const countryId = countryEl ? countryEl.value : '{{ $defaultCountryId }}';
-      loadZones(countryId);
+      if (countryId) {
+        loadZones(countryId);
+      }
+      if (countryEl) {
+        countryEl.addEventListener('change', function () {
+          if (this.value) {
+            loadZones(this.value);
+          }
+          updateShippingRate();
+        });
+      }
 
       function syncDistrictToZone(cityName) {
         if (!cityName) return;
