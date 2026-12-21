@@ -9,8 +9,29 @@
 @endphp
 
 @if ($sidebarCustomer)
-    <aside class="cd-sidebar" aria-label="Customer account navigation">
-        <div class="cd-profile-summary">
+    <aside class="cd-sidebar no-print" id="cdSidebar" aria-label="Customer account navigation">
+        <div class="cd-sidebar-toggle-bar">
+            <div class="cd-toggle-identity">
+                @if (!empty($sidebarCustomer->pic))
+                    <img src="{{ getImageUrl($sidebarCustomer->pic) }}" class="cd-toggle-avatar"
+                        alt="{{ $sidebarFullName !== '' ? $sidebarFullName : 'Customer' }}">
+                @else
+                    <span class="cd-toggle-avatar cd-toggle-avatar-fallback" aria-hidden="true">{{ $sidebarInitial }}</span>
+                @endif
+                <span class="cd-toggle-name">{{ $sidebarFullName !== '' ? $sidebarFullName : 'My Account' }}</span>
+            </div>
+            <button type="button" class="cd-sidebar-toggle-btn" id="cdSidebarToggle"
+                aria-expanded="false" aria-controls="cdSidebarBody">
+                <span>Account Menu</span>
+                <svg class="cd-toggle-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="cd-sidebar-body" id="cdSidebarBody">
+            <div class="cd-profile-summary">
             <div class="cd-avatar-wrap">
                 @if (!empty($sidebarCustomer->pic))
                     <img src="{{ getImageUrl($sidebarCustomer->pic) }}" class="cd-avatar-img"
@@ -71,7 +92,7 @@
                 <span class="cd-nav-text">Profile</span>
             </a>
 
-            <a class="cd-nav-link {{ $currentRoute === 'favorite' ? 'is-active' : '' }}"
+            <!-- <a class="cd-nav-link {{ $currentRoute === 'favorite' ? 'is-active' : '' }}"
                 href="{{ route('favorite') }}"
                 @if ($currentRoute === 'favorite') aria-current="page" @endif>
                 <span class="cd-nav-icon" aria-hidden="true">
@@ -83,7 +104,7 @@
                 @if (!empty($stats['wishlist_count']))
                     <span class="cd-nav-badge">{{ $stats['wishlist_count'] }}</span>
                 @endif
-            </a>
+            </a> -->
 
             <a class="cd-nav-link {{ request()->is('cart') ? 'is-active' : '' }}"
                 href="{{ url('/cart') }}"
@@ -98,7 +119,7 @@
                 <span class="cd-nav-text">Cart</span>
             </a>
 
-            <a class="cd-nav-link {{ $currentRoute === 'customer.points' ? 'is-active' : '' }}"
+            <!-- <a class="cd-nav-link {{ $currentRoute === 'customer.points' ? 'is-active' : '' }}"
                 href="{{ route('customer.points') }}">
                 <span class="cd-nav-icon" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -107,7 +128,7 @@
                     </svg>
                 </span>
                 <span class="cd-nav-text">Points</span>
-            </a>
+            </a> -->
 
             <hr class="cd-nav-divider">
 
@@ -136,5 +157,37 @@
                 </button>
             </form>
         </nav>
+        </div>
     </aside>
+
+    <script>
+        (function () {
+            var sidebar = document.getElementById('cdSidebar');
+            var toggleBtn = document.getElementById('cdSidebarToggle');
+            if (!sidebar || !toggleBtn || toggleBtn.dataset.bound === '1') return;
+            toggleBtn.dataset.bound = '1';
+
+            function setOpen(open) {
+                sidebar.classList.toggle('is-open', open);
+                toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+
+            toggleBtn.addEventListener('click', function () {
+                setOpen(!sidebar.classList.contains('is-open'));
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && sidebar.classList.contains('is-open')) {
+                    setOpen(false);
+                    toggleBtn.focus();
+                }
+            });
+
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 960 && sidebar.classList.contains('is-open')) {
+                    setOpen(false);
+                }
+            });
+        })();
+    </script>
 @endif

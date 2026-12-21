@@ -5776,3 +5776,239 @@ body.open .drawer {
     height: auto;
   }
 }
+
+/* ==========================================================================
+   Customer Panel Responsive Polish (Desktop, Tablet, Mobile)
+   ========================================================================== */
+.cd-sidebar-toggle-bar {
+  display: none;
+}
+
+.cd-sidebar-body {
+  display: block;
+}
+
+.cd-body,
+.cd-shell,
+.cd-main,
+.cd-card,
+.inv-sheet {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.inv-master-table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.cd-stat-value {
+  overflow-wrap: anywhere;
+}
+
+.cod-kv-row {
+  flex-wrap: wrap;
+}
+
+.inv-toolbar-left {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 960px) {
+  .cd-sidebar {
+    padding: 14px 16px;
+  }
+
+  .cd-sidebar-toggle-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .cd-toggle-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .cd-toggle-avatar {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    border: 2px solid #e6f2e8;
+  }
+
+  .cd-toggle-avatar-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #0f361e 0%, var(--green-d) 100%);
+    color: #ffffff;
+    font-family: 'Montserrat', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .cd-toggle-name {
+    font-family: 'Montserrat', Arial, sans-serif;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #16301f;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cd-sidebar-toggle-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid #cfe0cc;
+    background: var(--mint);
+    color: #123b22;
+    font-family: 'Montserrat', Arial, sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .cd-sidebar-toggle-btn:hover,
+  .cd-sidebar-toggle-btn:focus-visible {
+    background: #e3f1e5;
+    border-color: var(--green-d);
+    outline: none;
+  }
+
+  .cd-toggle-chevron {
+    display: block;
+    flex: 0 0 auto;
+    transition: transform 0.2s ease;
+  }
+
+  .cd-sidebar.is-open .cd-toggle-chevron {
+    transform: rotate(180deg);
+  }
+
+  .cd-sidebar-body {
+    display: none;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #e8efe6;
+  }
+
+  .cd-sidebar.is-open .cd-sidebar-body {
+    display: block;
+  }
+
+  .cd-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .cd-nav-link {
+    padding: 10px;
+    font-size: 13px;
+    min-width: 0;
+  }
+
+  .cd-nav-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 600px) {
+  .cd-shell .wrap {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .cd-welcome-actions,
+  .co-banner-meta {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .cd-welcome-actions .cd-btn {
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .cd-stat-card {
+    padding: 16px;
+  }
+
+  .cd-stat-value {
+    white-space: normal;
+    font-size: 18px;
+  }
+
+  .cp-actions-btns {
+    flex-wrap: wrap;
+  }
+
+  .cp-actions-btns .cd-btn {
+    min-width: 120px;
+  }
+
+  .inv-table-wrap {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 400px) {
+  .cd-shell .wrap {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .cd-sidebar-toggle-bar {
+    gap: 8px;
+  }
+
+  .cd-sidebar-toggle-btn {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+
+  .cd-nav {
+    grid-template-columns: 1fr;
+  }
+
+  .cd-welcome-actions .cd-btn,
+  .cp-actions-btns .cd-btn,
+  .inv-toolbar-actions .cd-btn,
+  .inv-bottom-actions .cd-btn {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .co-mobile-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .cd-row-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media print {
+  .cd-sidebar-toggle-bar {
+    display: none !important;
+  }
+}
