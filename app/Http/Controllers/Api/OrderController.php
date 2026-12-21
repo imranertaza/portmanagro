@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
+use App\Models\Country;
 use App\Models\Customer;
 use App\Models\CustomerPointHistory;
 use App\Models\Module;
@@ -12,6 +13,7 @@ use App\Models\OrderCardDetail;
 use App\Models\OrderHistory;
 use App\Models\OrderItem;
 use App\Models\OrderOption;
+use App\Models\Setting;
 use App\Events\OrderStatusUpdated;
 use App\Models\OrderStatus;
 use App\Services\Mail\OrderMailService;
@@ -65,11 +67,35 @@ class OrderController extends Controller
             'customer'
         ])->findOrFail($id);
 
+        // Resolve accurate country names from the countries table when *_country_id is present
+        $countryIds = array_values(array_filter(array_unique([
+            $order->payment_country_id,
+            $order->shipping_country_id,
+        ])));
+        if (!empty($countryIds)) {
+            $countriesById = Country::whereIn('id', $countryIds)->pluck('name', 'id');
+            if ($order->payment_country_id && isset($countriesById[$order->payment_country_id])) {
+                $order->payment_country = $countriesById[$order->payment_country_id];
+            }
+            if ($order->shipping_country_id && isset($countriesById[$order->shipping_country_id])) {
+                $order->shipping_country = $countriesById[$order->shipping_country_id];
+            }
+        }
+
         $statuses = OrderStatus::all();
+
+        $brandName = trim((string) Setting::get('brand_name', ''));
 
         return ApiResponse::success([
             'order' => $order,
-            'statuses' => $statuses
+            'statuses' => $statuses,
+            'settings' => [
+                'store_logo' => Setting::get('store_logo'),
+                'email' => Setting::get('email') ?: Setting::get('mail_address'),
+                'phone' => Setting::get('phone'),
+                'address' => Setting::get('address'),
+                'company_name' => $brandName,
+            ],
         ], 'Order details retrieved successfully');
     }
 

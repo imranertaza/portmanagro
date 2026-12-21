@@ -55,6 +55,11 @@ class CheckoutController extends Controller
         $countries = \App\Models\Country::active()->orderBy('name')->get();
         $selectedCity = old('payment_city', $customer ? ($customer->city ?: 'Khulna') : 'Khulna');
         $selectedCountryId = old('payment_country_id', $countries->firstWhere('iso_code_2', 'BD')->id ?? ($countries->first()->id ?? 18));
+        $selectedCountryId = old(
+            'payment_country_id',
+            optional($countries->firstWhere('iso_code_2', 'BD'))->id
+                ?? optional($countries->first())->id
+        );
 
         $shippingMethods = \App\Models\ShippingMethod::where('status', 1)->get()->map(function ($method) use ($zoneRateService, $zoneService, $flatService, $weightService, $isCartFreeDelivery, $selectedCity, $selectedCountryId, $cart) {
             if ($isCartFreeDelivery) {
@@ -143,16 +148,29 @@ class CheckoutController extends Controller
 
     public function postCheckout(Request $request, \App\Services\Shipping\ZoneRateShippingService $zoneRateService, \App\Services\Shipping\FlatShippingService $flatService, \App\Services\Shipping\WeightShippingService $weightService, \App\Services\Shipping\ZoneShippingService $zoneService)
     {
+        $activeCountryRule = \Illuminate\Validation\Rule::exists('countries', 'id')
+            ->where(fn ($q) => $q->where('status', 1));
+
         $rules = [
             'email' => 'required|email|max:96',
             'phone' => 'required|string|max:32',
-            'payment_country_id' => 'required|integer',
+            'payment_country_id' => ['required', 'integer', $activeCountryRule],
             'payment_city' => 'required|string|max:128',
             'address_1' => 'required|string|max:128',
             'address_2' => 'nullable|string|max:128',
             'zip' => 'required|string|max:10',
             'shippingMethod' => 'required|string',
             'payment_method' => 'required|string',
+        ];
+        $messages = [
+            'payment_country_id.required' => 'Please select your country.',
+            'payment_country_id.exists' => 'Please select a valid country.',
+            'shipping_country_id.required' => 'Please select a shipping country.',
+            'shipping_country_id.exists' => 'Please select a valid shipping country.',
+            'zip.required' => 'Please enter your postal code.',
+            'zip.max' => 'Postal code may not be greater than 10 characters.',
+            'shipping_postcode.required' => 'Please enter a shipping postal code.',
+            'shipping_postcode.max' => 'Shipping postal code may not be greater than 10 characters.',
         ];
 
         if ($request->has('payment_firstname') && $request->has('payment_lastname')) {
@@ -170,13 +188,13 @@ class CheckoutController extends Controller
             $rules['shipping_firstname'] = 'required|string|max:32';
             $rules['shipping_lastname'] = 'required|string|max:32';
             $rules['shipping_phone'] = 'required|string|max:32';
-            $rules['shipping_country_id'] = 'required|integer';
+            $rules['shipping_country_id'] = ['required', 'integer', $activeCountryRule];
             $rules['shipping_city'] = 'required|string|max:128';
             $rules['shipping_address_1'] = 'required|string|max:128';
             $rules['shipping_postcode'] = 'required|string|max:10';
         }
 
-        $request->validate($rules);
+        $request->validate($rules, $messages);
 
         $cart = session()->get('cart', []);
         if (empty($cart)) {
@@ -239,31 +257,31 @@ class CheckoutController extends Controller
             $lastname = $parts[1] ?? '';
         }
 
-        $paymentCountry = \App\Models\Country::find($request->payment_country_id);
-        $paymentCountryName = $paymentCountry ? $paymentCountry->name : 'United States';
+        $paymentCountry = \App\Models\Country::active()->findOrFail($request->payment_country_id);
+        $paymentCountryName = $paymentCountry->name;
 
         // Shipping address determination
         if ($request->filled('shipping_else')) {
             $shipFirst = $request->shipping_firstname;
             $shipLast = $request->shipping_lastname;
             $shipPhone = $request->shipping_phone;
-            $shipCountryId = $request->shipping_country_id;
-            $shipCountryObj = \App\Models\Country::find($shipCountryId);
-            $shipCountryName = $shipCountryObj ? $shipCountryObj->name : $paymentCountryName;
+            $shipCountryObj = \App\Models\Country::active()->findOrFail($request->shipping_country_id);
+            $shipCountryId = $shipCountryObj->id;
+            $shipCountryName = $shipCountryObj->name;
             $shipAddr1 = $request->shipping_address_1;
             $shipAddr2 = $request->shipping_address_2 ?? '';
             $shipCity = $request->shipping_city;
-            $shipZip = $request->shipping_postcode;
+            $shipZip = trim((string) $request->shipping_postcode);
         } else {
             $shipFirst = $firstname;
             $shipLast = $lastname;
             $shipPhone = $request->phone;
-            $shipCountryId = $request->payment_country_id;
+            $shipCountryId = $paymentCountry->id;
             $shipCountryName = $paymentCountryName;
             $shipAddr1 = $request->address_1;
             $shipAddr2 = $request->address_2 ?? '';
             $shipCity = $request->payment_city;
-            $shipZip = $request->zip;
+            $shipZip = trim((string) $request->zip);
         }
 
         $shippingMethodCode = strtolower($request->shippingMethod);
@@ -348,7 +366,7 @@ class CheckoutController extends Controller
                 'payment_address_1' => $request->address_1,
                 'payment_address_2' => $request->address_2 ?? '',
                 'payment_city' => $request->payment_city,
-                'payment_postcode' => $request->zip,
+                'payment_postcode' => trim((string) $request->zip),
                 'payment_country' => $paymentCountryName,
                 'payment_country_id' => $request->payment_country_id,
                 'payment_phone' => $request->phone,

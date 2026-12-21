@@ -35,6 +35,7 @@
 
     <div class="tools">
       <a class="help-link" href="{{ url('/contact') }}">Help</a>
+
       <a class="cart-btn" href="{{ url('/cart') }}" aria-label="Cart">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -44,6 +45,102 @@
         </svg>
         <span class="cart-label">Cart</span> <b id="count">0</b>
       </a>
+
+      @php
+        $customerAuth = \Illuminate\Support\Facades\Auth::guard('customer');
+        $isCustomerLoggedIn = $customerAuth->check();
+        $customerUser = $isCustomerLoggedIn ? $customerAuth->user() : null;
+        $customerDisplayName = $customerUser
+          ? trim((string) (explode(' ', trim((string) ($customerUser->name ?? 'Account')))[0] ?: 'Account'))
+          : 'Sign in';
+      @endphp
+      <div class="account-menu" id="accountMenu">
+        <button type="button" class="account-trigger" id="accountTrigger"
+          aria-expanded="false" aria-haspopup="true" aria-controls="accountPopover">
+          <svg class="account-trigger-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span>{{ $customerDisplayName }}</span>
+        </button>
+
+        <div class="account-popover" id="accountPopover" role="menu" aria-label="Account menu" hidden>
+          @if($isCustomerLoggedIn)
+            <div class="account-popover-head">
+              <p class="account-popover-title">Welcome, {{ $customerDisplayName }}</p>
+              @if(!empty($customerUser->email))
+                <p class="account-popover-sub">{{ $customerUser->email }}</p>
+              @endif
+            </div>
+            <div class="account-popover-actions">
+              <a href="{{ route('customer.dashboard') }}" class="account-btn account-btn-primary" role="menuitem">Dashboard</a>
+              <a href="{{ route('customer.profile') }}" class="account-btn account-btn-outline" role="menuitem">Profile</a>
+            </div>
+            <hr class="account-popover-divider">
+            <div class="account-popover-links">
+              <a href="{{ route('customer.orders') }}" class="account-popover-link" role="menuitem">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="1" y="3" width="15" height="13" rx="1" />
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                  <circle cx="5.5" cy="18.5" r="2.5" />
+                  <circle cx="18.5" cy="18.5" r="2.5" />
+                </svg>
+                <span>Track an order</span>
+              </a>
+              <a href="{{ url('/contact') }}" class="account-popover-link" role="menuitem">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>Contact us</span>
+              </a>
+              <form method="POST" action="{{ route('logout') }}" class="account-logout-form">
+                @csrf
+                <button type="submit" class="account-popover-link account-logout-btn" role="menuitem">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>Sign out</span>
+                </button>
+              </form>
+            </div>
+          @else
+            <div class="account-popover-head">
+              <p class="account-popover-title">Welcome</p>
+              <p class="account-popover-sub">Sign in to see your orders and saved address</p>
+            </div>
+            <div class="account-popover-actions">
+              <a href="{{ route('signin') }}" class="account-btn account-btn-primary" role="menuitem">Sign in</a>
+              <a href="{{ route('signup') }}" class="account-btn account-btn-outline" role="menuitem">Create account</a>
+            </div>
+            <hr class="account-popover-divider">
+            <div class="account-popover-links">
+              <a href="{{ route('customer.orders') }}" class="account-popover-link" role="menuitem">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="1" y="3" width="15" height="13" rx="1" />
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                  <circle cx="5.5" cy="18.5" r="2.5" />
+                  <circle cx="18.5" cy="18.5" r="2.5" />
+                </svg>
+                <span>Track an order</span>
+              </a>
+              <a href="{{ url('/contact') }}" class="account-popover-link" role="menuitem">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>Contact us</span>
+              </a>
+            </div>
+          @endif
+        </div>
+      </div>
     </div>
   </div>
 
@@ -231,6 +328,43 @@
       }
     });
   }
+})();
+
+(function () {
+  var accountMenu = document.getElementById('accountMenu');
+  var accountTrigger = document.getElementById('accountTrigger');
+  var accountPopover = document.getElementById('accountPopover');
+  if (!accountMenu || !accountTrigger || !accountPopover) return;
+
+  function setAccountMenuOpen(open, restoreFocus) {
+    accountMenu.classList.toggle('is-open', open);
+    accountTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    accountPopover.hidden = !open;
+    if (!open && restoreFocus) accountTrigger.focus();
+  }
+
+  accountTrigger.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setAccountMenuOpen(!accountMenu.classList.contains('is-open'), false);
+  });
+
+  document.addEventListener('click', function (e) {
+    if (accountMenu.classList.contains('is-open') && !accountMenu.contains(e.target)) {
+      setAccountMenuOpen(false, false);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && accountMenu.classList.contains('is-open')) {
+      setAccountMenuOpen(false, true);
+    }
+  });
+
+  window.addEventListener('resize', function () {
+    if (window.innerWidth <= 1024 && accountMenu.classList.contains('is-open')) {
+      setAccountMenuOpen(false, false);
+    }
+  });
 })();
 
 document.addEventListener('click', function (e) {
