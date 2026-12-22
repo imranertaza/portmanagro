@@ -180,23 +180,12 @@ class CustomerAuthController extends Controller
         RateLimiter::hit($regThrottleKey, 3600);
         $validated = $validator->validated();
 
-        // Safely parse name and clamp to 32 characters to prevent MySQL varchar(32) truncation errors
-        $parts = preg_split('/\s+/', trim((string) $validated['name']), 2);
-        $firstname = Str::substr($parts[0] ?? '', 0, 32);
-        $lastname  = Str::substr($parts[1] ?? '', 0, 32);
-
-        $customer = Customer::create([
-            'firstname' => $firstname,
-            'lastname'  => $lastname,
-            'email'     => $validated['email'],
-            'phone'     => $validated['phone'] ?? '',
-            'password'  => Hash::make($validated['password']),
-            'salt'      => Str::random(9),
-            'ip'        => $request->ip(),
-            'status'    => 1,
-        ]);
-
-        event(new Registered($customer));
+        $customer = self::createCustomerAccount([
+            'name'     => $validated['name'],
+            'email'    => $validated['email'],
+            'phone'    => $validated['phone'] ?? '',
+            'password' => $validated['password'],
+        ], $request->ip(), true);
 
         Auth::guard('customer')->login($customer);
         $request->session()->regenerate();
@@ -218,6 +207,44 @@ class CustomerAuthController extends Controller
         }
 
         return Redirect::intended($redirectUrl)->with('success', 'Registered and logged in successfully!');
+    }
+
+    /**
+     * Create a customer account using the canonical registration logic and schema constraints.
+     */
+    public static function createCustomerAccount(array $data, ?string $ip = null, bool $dispatchEvent = true): Customer
+    {
+        if (array_key_exists('firstname', $data)) {
+            $firstname = Str::substr(trim((string) ($data['firstname'] ?? '')), 0, 32);
+            $lastname  = Str::substr(trim((string) ($data['lastname'] ?? '')), 0, 32);
+        } else {
+            $parts = preg_split('/\s+/', trim((string) ($data['name'] ?? '')), 2);
+            $firstname = Str::substr($parts[0] ?? '', 0, 32);
+            $lastname  = Str::substr($parts[1] ?? '', 0, 32);
+        }
+
+        $attributes = [
+            'firstname' => $firstname,
+            'lastname'  => $lastname,
+            'email'     => Str::lower(trim((string) ($data['email'] ?? ''))),
+            'phone'     => Str::substr(trim((string) ($data['phone'] ?? '')), 0, 32),
+            'password'  => Hash::make((string) ($data['password'] ?? '')),
+            'salt'      => Str::random(9),
+            'ip'        => Str::substr((string) ($ip ?? request()->ip() ?? ''), 0, 40),
+            'status'    => 1,
+        ];
+
+        if (!empty($data['address'])) {
+            $attributes['address'] = trim((string) $data['address']);
+        }
+
+        $customer = Customer::create($attributes);
+
+        if ($dispatchEvent) {
+            event(new Registered($customer));
+        }
+
+        return $customer;
     }
 
     /**

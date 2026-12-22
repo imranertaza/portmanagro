@@ -264,7 +264,7 @@
             const up = unitPrice(i);
             const optLabels = (cartOpts[i] && Array.isArray(cartOpts[i].labels) && cartOpts[i].labels.length) ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;">${cartOpts[i].labels.join(' · ')}</div>` : '';
             const newBadge = x.is_new ? '<span class="tag g" style="position:static;display:inline-block;font-size:10px;padding:2px 7px;margin-left:8px;vertical-align:middle;font-weight:700;">NEW</span>' : '';
-            const imgContent = x.img ? `<img src="${x.img}" alt="${x.n}" style="width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;display:block;border-radius:8px;">` : `<svg viewBox="0 0 100 130"><use href="#${x.s}"/></svg>`;
+            const imgContent = x.img ? `<img src="${x.img}" alt="${x.n}" style="width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;object-position:center;display:block;border-radius:8px;">` : `<svg viewBox="0 0 100 130"><use href="#${x.s}"/></svg>`;
             return `<tr><td><div class="pn"><div class="sw" style="background:${x.bg};position:relative;">${imgContent}</div><div><span>${x.n}</span>${newBadge}${optLabels}</div></div></td><td>${tk(up)}</td><td><div class="qn"><button data-d="-1" data-id="${i}" aria-label="Decrease">−</button><span>${q}</span><button data-d="1" data-id="${i}" aria-label="Increase">+</button></div></td><td><b>${tk(up * q)}</b></td><td><button class="rm" data-rm="${i}">Remove</button></td></tr>`;
           }).join('')}</tbody></table>
   <div class="box2"><h3>Order summary</h3>${cartTotals()}<a class="btn primary" href="{{ url('/checkout') }}">Proceed to checkout</a></div></div>`
