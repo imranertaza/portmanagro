@@ -262,6 +262,47 @@
     <div class="mobile-nav-help">
       <a href="{{ url('/contact') }}" class="mobile-nav-help-link">Help</a>
     </div>
+    <div class="mobile-nav-account" aria-label="Customer account">
+      @php
+        $mobileCustomerAuth = \Illuminate\Support\Facades\Auth::guard('customer');
+        $mobileCustomerRoute = request()->route() ? request()->route()->getName() : '';
+      @endphp
+      @if ($mobileCustomerAuth->check())
+        <a href="{{ route('customer.dashboard') }}"
+          class="mobile-nav-link mobile-nav-account-link {{ $mobileCustomerRoute === 'customer.dashboard' ? 'active' : '' }}"
+          @if ($mobileCustomerRoute === 'customer.dashboard') aria-current="page" @endif>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>
+          </svg><span>Dashboard</span>
+        </a>
+        <a href="{{ route('customer.profile') }}"
+          class="mobile-nav-link mobile-nav-account-link {{ $mobileCustomerRoute === 'customer.profile' ? 'active' : '' }}"
+          @if ($mobileCustomerRoute === 'customer.profile') aria-current="page" @endif>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg><span>Profile</span>
+        </a>
+        <form method="POST" action="{{ route('logout') }}" class="mobile-nav-account-form">
+          @csrf
+          <button type="submit" class="mobile-nav-link mobile-nav-account-link mobile-nav-logout">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+            </svg><span>Log out</span>
+          </button>
+        </form>
+      @else
+        <a href="{{ route('signin') }}" class="mobile-nav-link mobile-nav-account-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
+          </svg><span>Log in</span>
+        </a>
+        <a href="{{ route('signup') }}" class="mobile-nav-link mobile-nav-account-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="8" r="4"/><path d="M3 21v-2a6 6 0 0 1 12 0v2"/><path d="M19 8v6M16 11h6"/>
+          </svg><span>Register</span>
+        </a>
+      @endif
+    </div>
   </div>
 </aside>
 

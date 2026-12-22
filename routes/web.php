@@ -264,6 +264,7 @@ Route::controller(\App\Http\Controllers\CartController::class)->group(function (
 
 Route::controller(\App\Http\Controllers\CheckoutController::class)->group(function () {
     Route::get('/checkout', 'checkout')->name('checkout');
+    Route::get('/checkout/login', 'redirectToLogin')->name('checkout.login');
     Route::post('/checkout', 'postCheckout')->name('checkout.post');
     Route::post('/checkout/zones', 'getZones')->name('checkout.zones');
     Route::post('/checkout/shipping-rate', 'getShippingRate')->name('checkout.shipping-rate');

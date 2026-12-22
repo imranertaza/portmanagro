@@ -131,6 +131,32 @@
       <div class="two" id="chk">
         <form class="f" id="co" method="POST" action="{{ route('checkout.post') }}">
           @csrf
+          @if(!$customer)
+            @php
+              $createAccountChecked = (bool) old('new_acc_create');
+            @endphp
+            <div class="checkout-login-banner full" role="region" aria-label="Returning customer sign in">
+              <div class="checkout-login-copy">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                <span>Already have an account? Sign in for faster checkout and order tracking.</span>
+              </div>
+              <a href="{{ route('checkout.login') }}" class="checkout-login-link">Login</a>
+            </div>
+
+            <div class="checkout-account-card full">
+              <label class="checkout-account-toggle" for="new_acc_create">
+                <input type="checkbox" id="new_acc_create" name="new_acc_create" value="1"
+                  {{ $createAccountChecked ? 'checked' : '' }}
+                  aria-controls="create_account_fields"
+                  aria-expanded="{{ $createAccountChecked ? 'true' : 'false' }}">
+                <span>Create an account with this order?</span>
+              </label>
+            </div>
+          @endif
+
           <h3>Delivery details</h3>
 
           @if(isset($errors) && $errors->any())
@@ -156,9 +182,17 @@
               placeholder="01XXX-XXXXXX">
           </label>
 
-          <label>Email (optional)
+          <label>Email
             <input required type="email" name="email" value="{{ old('email', $customer ? $customer->email : '') }}"
               placeholder="you@example.com">
+            @error('email')
+              <span class="checkout-field-error">
+                {{ $message }}
+                @if(!$customer && str_contains(strtolower($message), 'already exists'))
+                  <a href="{{ route('checkout.login') }}">Log in instead</a>
+                @endif
+              </span>
+            @enderror
           </label>
 
           <label>District
@@ -176,6 +210,12 @@
             </select>
           </label>
 
+          <label>Postal Code
+            <input type="text" name="zip" id="zip"
+              value="{{ old('zip', $customer ? ($customer->postcode ?? '') : '') }}"
+              placeholder="e.g. 1205 or SW1A 1AA" maxlength="10" autocomplete="postal-code" required>
+          </label>
+
           <label>Country
             <select name="payment_country_id" id="payment_country_id" required>
               <option value="">Select country</option>
@@ -187,11 +227,58 @@
             </select>
           </label>
 
-          <label>Postal Code
-            <input type="text" name="zip" id="zip"
-              value="{{ old('zip', $customer ? ($customer->postcode ?? '') : '') }}"
-              placeholder="e.g. 1205 or SW1A 1AA" maxlength="10" autocomplete="postal-code" required>
-          </label>
+          @if(!$customer)
+            <div class="checkout-account-fields full" id="create_account_fields" style="display: {{ $createAccountChecked ? 'grid' : 'none' }};">
+              <div class="checkout-field">
+                <label for="checkout_password">Password</label>
+                <div class="auth-input-wrap checkout-password-wrap">
+                  <input type="password" id="checkout_password" name="password"
+                    class="auth-input-has-trail @error('password') is-invalid @enderror"
+                    placeholder="At least 6 characters" autocomplete="new-password" minlength="6"
+                    {{ $createAccountChecked ? 'required' : 'disabled' }}>
+                  <button type="button" class="auth-input-trail" data-toggle-password="checkout_password"
+                    aria-label="Show password" aria-pressed="false">
+                    <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                    <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+                @error('password')
+                  <span class="checkout-field-error">{{ $message }}</span>
+                @enderror
+              </div>
+
+              <div class="checkout-field">
+                <label for="checkout_password_confirmation">Confirm Password</label>
+                <div class="auth-input-wrap checkout-password-wrap">
+                  <input type="password" id="checkout_password_confirmation" name="password_confirmation"
+                    class="auth-input-has-trail"
+                    placeholder="Re-enter your password" autocomplete="new-password" minlength="6"
+                    {{ $createAccountChecked ? 'required' : 'disabled' }}>
+                  <button type="button" class="auth-input-trail" data-toggle-password="checkout_password_confirmation"
+                    aria-label="Show password" aria-pressed="false">
+                    <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                    <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          @endif
 
           <label class="full">Full address
             <input required name="address_1"
@@ -876,7 +963,42 @@
         updateShippingRate();
       });
 
-      // Form submit handler: ensure sync before submit, clear client storage on submit
+      // Guest account creation toggle & password visibility controls
+      const createAccToggle = document.getElementById('new_acc_create');
+      const createAccFields = document.getElementById('create_account_fields');
+      const checkoutPass = document.getElementById('checkout_password');
+      const checkoutPassConfirm = document.getElementById('checkout_password_confirmation');
+
+      function syncCreateAccountFields() {
+        if (!createAccToggle || !createAccFields) return;
+        const checked = createAccToggle.checked;
+        createAccFields.style.display = checked ? 'grid' : 'none';
+        createAccToggle.setAttribute('aria-expanded', checked ? 'true' : 'false');
+        [checkoutPass, checkoutPassConfirm].forEach(input => {
+          if (!input) return;
+          input.disabled = !checked;
+          input.required = checked;
+        });
+      }
+
+      if (createAccToggle) {
+        syncCreateAccountFields();
+        createAccToggle.addEventListener('change', syncCreateAccountFields);
+      }
+
+      document.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-toggle-password]');
+        if (!btn) return;
+        const input = document.getElementById(btn.getAttribute('data-toggle-password'));
+        if (!input) return;
+        const showPassword = input.getAttribute('type') === 'password';
+        input.setAttribute('type', showPassword ? 'text' : 'password');
+        btn.classList.toggle('is-visible', showPassword);
+        btn.setAttribute('aria-pressed', showPassword ? 'true' : 'false');
+        btn.setAttribute('aria-label', showPassword ? 'Hide password' : 'Show password');
+      });
+
+      // Form submit handler: ensure sync before submit, keep localStorage cart until order confirmation
       const formEl = document.getElementById('co');
       if (formEl) {
         formEl.addEventListener('submit', async function (e) {
@@ -886,27 +1008,34 @@
           }
           const keys = Object.keys(cart);
           const currentCartHash = JSON.stringify({ cart, cartOpts });
+          const btn = document.getElementById('btn_submit_order');
           if (keys.length > 0 && (isCartSyncing || isShippingUpdating || sessionStorage.getItem('checkout_synced_hash') !== currentCartHash)) {
             e.preventDefault();
             isOrderSubmitting = true;
-            const btn = document.getElementById('btn_submit_order');
             if (btn) {
               btn.disabled = true;
               btn.textContent = 'Processing order...';
             }
             await syncCartToSession();
-            localStorage.removeItem('pcart');
-            localStorage.removeItem('pcart_options');
-            sessionStorage.removeItem('checkout_synced_hash');
             formEl.submit();
             return;
           }
           isOrderSubmitting = true;
-          localStorage.removeItem('pcart');
-          localStorage.removeItem('pcart_options');
-          sessionStorage.removeItem('checkout_synced_hash');
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Processing order...';
+          }
         });
       }
+
+      window.addEventListener('pageshow', function () {
+        isOrderSubmitting = false;
+        const btn = document.getElementById('btn_submit_order');
+        if (btn) {
+          btn.disabled = isCartSyncing || isShippingUpdating;
+          btn.textContent = 'Place order';
+        }
+      });
     });
   </script>
 </body>

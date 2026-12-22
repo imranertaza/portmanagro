@@ -343,6 +343,20 @@
   <div id="ftr">
     @include('themes.default.partials.footer')
   </div>
+
+  @if($order)
+    <script>
+      (function () {
+        try {
+          localStorage.removeItem('pcart');
+          localStorage.removeItem('pcart_options');
+          sessionStorage.removeItem('checkout_synced_hash');
+          const countEl = document.getElementById('count');
+          if (countEl) countEl.textContent = '0';
+        } catch (e) {}
+      })();
+    </script>
+  @endif
 </body>
 
 </html>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\OrderPlacedMail;
 use App\Events\OrderPlaced;
+use Illuminate\Auth\Events\Registered;
 use App\Models\Coupon;
 use App\Models\Customer;
 use App\Models\OrderCardDetail;
@@ -143,16 +144,43 @@ class CheckoutController extends Controller
     }
 
     /**
+     * Redirect a guest from checkout to the customer login page using Laravel's intended URL mechanism.
+     */
+    public function redirectToLogin()
+    {
+        if (Auth::guard('customer')->check()) {
+            return redirect()->route('checkout');
+        }
+
+        redirect()->setIntendedUrl(route('checkout'));
+
+        return redirect()->route('signin');
+    }
+
+    /**
      * Handle order submission checkout.
      */
 
     public function postCheckout(Request $request, \App\Services\Shipping\ZoneRateShippingService $zoneRateService, \App\Services\Shipping\FlatShippingService $flatService, \App\Services\Shipping\WeightShippingService $weightService, \App\Services\Shipping\ZoneShippingService $zoneService)
     {
+        // Normalize email consistently with CustomerAuthController
+        $request->merge([
+            'email' => \Illuminate\Support\Str::lower(trim((string) $request->input('email', ''))),
+        ]);
+
+        $isGuest = !Auth::guard('customer')->check();
+        $wantsNewAccount = $isGuest && $request->boolean('new_acc_create');
+
         $activeCountryRule = \Illuminate\Validation\Rule::exists('countries', 'id')
             ->where(fn ($q) => $q->where('status', 1));
 
+        $emailRules = ['required', 'email', 'max:96'];
+        if ($wantsNewAccount) {
+            $emailRules[] = \Illuminate\Validation\Rule::unique('customers', 'email');
+        }
+
         $rules = [
-            'email' => 'required|email|max:96',
+            'email' => $emailRules,
             'phone' => 'required|string|max:32',
             'payment_country_id' => ['required', 'integer', $activeCountryRule],
             'payment_city' => 'required|string|max:128',
@@ -163,6 +191,10 @@ class CheckoutController extends Controller
             'payment_method' => 'required|string',
         ];
         $messages = [
+            'email.unique' => 'An account with this email already exists. Please log in instead to complete your order.',
+            'password.required' => 'Please enter a password to create your account.',
+            'password.min' => 'Password must be at least 6 characters.',
+            'password.confirmed' => 'Password confirmation does not match.',
             'payment_country_id.required' => 'Please select your country.',
             'payment_country_id.exists' => 'Please select a valid country.',
             'shipping_country_id.required' => 'Please select a shipping country.',
@@ -180,8 +212,8 @@ class CheckoutController extends Controller
             $rules['full_name'] = 'required|string|max:64';
         }
 
-        if ($request->filled('new_acc_create')) {
-            $rules['password'] = 'required|string|min:6';
+        if ($wantsNewAccount) {
+            $rules['password'] = 'required|string|min:6|confirmed';
         }
 
         if ($request->filled('shipping_else')) {
@@ -214,34 +246,6 @@ class CheckoutController extends Controller
         }
         if (!empty($revalidated['removed']) || !empty($revalidated['adjusted'])) {
             return back()->withErrors(['cart' => 'Some items or quantities in your cart were updated due to stock or availability changes. Please review your order and try again.'])->withInput();
-        }
-
-        // Account creation if requested and user is guest
-        if ($request->filled('new_acc_create') && !Auth::guard('customer')->check()) {
-            if ($request->filled('payment_firstname')) {
-                $cFirst = $request->payment_firstname;
-                $cLast = $request->payment_lastname;
-            } else {
-                $parts = explode(' ', trim($request->full_name), 2);
-                $cFirst = $parts[0];
-                $cLast = $parts[1] ?? '';
-            }
-
-            $existingCustomer = Customer::where('email', $request->email)->first();
-            if (!$existingCustomer) {
-                $customer = Customer::create([
-                    'firstname' => $cFirst,
-                    'lastname' => $cLast,
-                    'email' => $request->email,
-                    'phone' => $request->phone,
-                    'password' => Hash::make($request->password),
-                    'salt' => substr(md5(uniqid()), 0, 9),
-                    'ip' => $request->ip(),
-                    'status' => 1,
-                ]);
-
-                Auth::guard('customer')->login($customer);
-            }
         }
 
         $subtotal = collect($cart)->sum(function ($item) {
@@ -347,8 +351,33 @@ class CheckoutController extends Controller
         $couponCode = $coupon ? $coupon->code : '';
 
         $order = null;
+        $createdCustomer = null;
 
-        DB::transaction(function () use ($coupon, $request, $cart, $firstname, $lastname, $paymentCountryName, $shipFirst, $shipLast, $shipAddr1, $shipAddr2, $shipCity, $shipZip, $shipCountryName, $shipCountryId, $shipPhone, $shippingMethodName, $shippingCharge, $paymentMethodName, $payMethodModel, $subtotal, $discount, $finalAmount, $couponCode, &$order) {
+        DB::transaction(function () use ($wantsNewAccount, $coupon, $request, $cart, $firstname, $lastname, $paymentCountryName, $shipFirst, $shipLast, $shipAddr1, $shipAddr2, $shipCity, $shipZip, $shipCountryName, $shipCountryId, $shipPhone, $shippingMethodName, $shippingCharge, $paymentMethodName, $payMethodModel, $subtotal, $discount, $finalAmount, $couponCode, &$order, &$createdCustomer) {
+            $customerId = Auth::guard('customer')->id();
+
+            // --- Create Customer Account atomically with the Order when requested by a guest ---
+            if ($wantsNewAccount && !$customerId) {
+                $addressSummary = trim(implode(', ', array_filter([
+                    $request->address_1,
+                    $request->address_2 ?? '',
+                    $request->payment_city,
+                    trim((string) $request->zip),
+                    $paymentCountryName,
+                ])));
+
+                $createdCustomer = CustomerAuthController::createCustomerAccount([
+                    'firstname' => $firstname,
+                    'lastname'  => $lastname,
+                    'email'     => $request->email,
+                    'phone'     => $request->phone,
+                    'password'  => $request->password,
+                    'address'   => $addressSummary !== '' ? $addressSummary : null,
+                ], $request->ip(), false);
+
+                $customerId = $createdCustomer->id;
+            }
+
             // --- Create the Order ---
             if ($coupon) {
                 $coupon->increment('total_used');
@@ -356,7 +385,7 @@ class CheckoutController extends Controller
             $order = \App\Models\Order::create([
                 'invoice_no' => rand(100000, 999999),
                 'store_id' => 1,
-                'customer_id' => Auth::guard('customer')->id(),
+                'customer_id' => $customerId,
                 'firstname' => $firstname,
                 'lastname' => $lastname,
                 'email' => $request->email,
@@ -444,6 +473,13 @@ class CheckoutController extends Controller
                 }
             }
         });
+
+        // If a new customer account was created, fire Registered event & log them in after commit
+        if ($createdCustomer) {
+            event(new Registered($createdCustomer));
+            Auth::guard('customer')->login($createdCustomer);
+            $request->session()->regenerate();
+        }
 
         // Clear Cart & Coupon
         session()->forget(['cart', 'applied_coupon']);
