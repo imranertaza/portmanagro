@@ -53,7 +53,7 @@ class AdvancedProductController extends Controller
         $product->updatedBy = Auth::id();
         $product->save();
 
-        return ApiResponse::success($product->load(['category', 'brand', 'categories']), 'Product field updated successfully');
+        return ApiResponse::success($product->load(['brand', 'categories']), 'Product field updated successfully');
     }
 
     /**
@@ -79,7 +79,7 @@ class AdvancedProductController extends Controller
             'updatedBy' => Auth::id(),
         ]);
 
-        return ApiResponse::success($product->load(['category', 'brand', 'categories', 'description']), 'Product updated successfully');
+        return ApiResponse::success($product->load(['brand', 'categories', 'description']), 'Product updated successfully');
     }
 
     /**
@@ -103,7 +103,7 @@ class AdvancedProductController extends Controller
             ]
         );
 
-        $product = Product::with(['category', 'brand', 'categories', 'description'])->findOrFail($request->product_id);
+        $product = Product::with(['brand', 'categories', 'description'])->findOrFail($request->product_id);
         return ApiResponse::success($product, 'Product SEO details updated successfully');
     }
 
