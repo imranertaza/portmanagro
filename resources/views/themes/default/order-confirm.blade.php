@@ -13,22 +13,110 @@
   <link rel="icon" href="{{ getImageUrl($settings['store_icon'] ?? theme_asset('img/favicon.png')) }}" type="image/x-icon">
   <script src="{{ asset('themes/default/assets/portmanagro/js/header.js') }}" defer></script>
   <style>
+    @media (max-width: 1100px) {
+      .two {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
     @media (max-width: 768px) {
+      .page {
+        padding: 28px 0 56px !important;
+      }
+
       .confirm-hero {
         flex-direction: column;
         align-items: flex-start !important;
         padding: 24px 20px !important;
       }
+
+      .confirm-hero > div:first-child {
+        width: 100%;
+        min-width: 0;
+        align-items: flex-start !important;
+        gap: 14px !important;
+      }
+
+      .confirm-hero > div:first-child > div {
+        min-width: 0;
+      }
+
+      .confirm-hero h2 {
+        font-size: 21px !important;
+        overflow-wrap: anywhere;
+      }
+
+      .confirm-hero p,
+      .confirm-details-grid,
+      .confirm-details-grid > div,
+      .box2 .r > span:last-child {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
       .confirm-hero-actions {
         width: 100%;
       }
+
       .confirm-hero-actions .btn {
         flex: 1;
         text-align: center;
         justify-content: center;
       }
+
       .confirm-details-grid {
         grid-template-columns: 1fr !important;
+      }
+
+      .confirm-main-col > div {
+        padding: 20px !important;
+      }
+
+      .box2 {
+        position: static !important;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .tbl {
+        min-width: 0 !important;
+      }
+
+      .tbl .pn {
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .pagehead {
+        padding: 28px 0;
+      }
+
+      .pagehead h1 {
+        font-size: 30px;
+      }
+
+      .confirm-hero {
+        padding: 20px 16px !important;
+        gap: 18px !important;
+      }
+
+      .confirm-hero-actions {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px !important;
+      }
+
+      .confirm-hero-actions .btn {
+        width: 100%;
+      }
+
+      .confirm-main-col > div {
+        padding: 16px !important;
+      }
+
+      .confirm-details-grid > div {
+        padding: 16px !important;
       }
     }
 
