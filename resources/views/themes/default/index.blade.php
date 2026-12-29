@@ -50,14 +50,20 @@
                 }
               }
               $slideImgUrl = trim((string) ($slide->image_url ?? ''));
+              $slideMobileImgUrl = trim((string) ($slide->mobile_image_url ?? ''));
             @endphp
             <div class="hero-slide{{ $slideIdx === 0 ? ' is-active' : '' }}" data-slide-index="{{ $slideIdx }}">
               <div class="hero-art">
                 @if($slideImgUrl !== '')
                   <div class="hero-img-frame">
-                    <img class="hero-slide-img" data-anim="image" src="{{ $slideImgUrl }}"
-                      alt="{{ $slideTitle !== '' ? $slideTitle : 'Banner slide ' . ($slideIdx + 1) }}"
-                      loading="{{ $slideIdx === 0 ? 'eager' : 'lazy' }}">
+                    <picture class="hero-slide-picture">
+                      @if($slideMobileImgUrl !== '')
+                        <source media="(max-width: 767px)" srcset="{{ $slideMobileImgUrl }}">
+                      @endif
+                      <img class="hero-slide-img" data-anim="image" src="{{ $slideImgUrl }}"
+                        alt="{{ $slideTitle !== '' ? $slideTitle : 'Banner slide ' . ($slideIdx + 1) }}"
+                        loading="{{ $slideIdx === 0 ? 'eager' : 'lazy' }}">
+                    </picture>
                   </div>
                 @endif
               </div>

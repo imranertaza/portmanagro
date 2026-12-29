@@ -1195,6 +1195,7 @@ class ProductController extends Controller
 
                 $newProduct = $original->replicate();
                 $newProduct->name = 'Copy of ' . $original->name;
+                $newProduct->slug = null; // Let Product::booted() generate a unique slug
                 $newProduct->status = 0; // Inactive by default
                 $newProduct->createdBy = Auth::id();
                 $newProduct->updatedBy = Auth::id();

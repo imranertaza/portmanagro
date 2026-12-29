@@ -1221,7 +1221,8 @@ section.block {
 .story .vis {
   background: var(--mint);
   border-radius: 28px;
-  height: 420px;
+  /* height: 420px; */
+  height: auto;
   overflow: hidden;
   display: grid;
   place-items: center
@@ -2847,6 +2848,12 @@ body.open .drawer {
   height: 100%;
   max-height: none;
   border-radius: 0;
+}
+
+.hero-slide-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .hero-slide-img {

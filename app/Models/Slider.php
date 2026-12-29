@@ -18,6 +18,25 @@ class Slider extends Model
     }
 
     /**
+     * Get resolved mobile image URL for the slider ($slider->mobile_image_url).
+     * Returns an empty string when no mobile image is configured so callers can fall back cleanly.
+     */
+    public function getMobileImageUrlAttribute(): string
+    {
+        if (empty($this->mobile_image)) {
+            return '';
+        }
+
+        $url = getImageUrl($this->mobile_image);
+
+        if (empty($url) || str_contains($url, 'default.png') || str_contains($url, 'placeholder')) {
+            return '';
+        }
+
+        return $url;
+    }
+
+    /**
      * Boot model events for automatic cache invalidation.
      */
     protected static function booted()

@@ -36,6 +36,7 @@
                 <tr class="align-middle">
                   <th style="width: 10px">#</th>
                   <th>Image</th>
+                  <th>Mobile Slider Image</th>
                   <th>Title</th>
                   <th>Subtitle / Badge</th>
                   <th>Placement</th>
@@ -52,6 +53,12 @@
                     <img v-if="notice.image" draggable="false"
                       :src="getImageCacheUrl(notice.image, 100, 100)" alt="Slider Image" height="45"
                       class="rounded border bg-light" />
+                  </td>
+                  <td class="align-middle text-center">
+                    <img v-if="notice.mobile_image" draggable="false"
+                      :src="getImageCacheUrl(notice.mobile_image, 100, 100)" alt="Mobile Slider Image"
+                      class="rounded border bg-light slider-mobile-thumb" />
+                    <span v-else class="text-muted">N/A</span>
                   </td>
                   <td class="align-middle">
                     <div class="font-weight-bold">{{ notice.title }}</div>
@@ -246,3 +253,13 @@ onMounted(() => {
   }
 });
 </script>
+
+<style scoped>
+.slider-mobile-thumb {
+  width: 60px;
+  height: 45px;
+  object-fit: contain;
+  object-position: center;
+  display: inline-block;
+}
+</style>
