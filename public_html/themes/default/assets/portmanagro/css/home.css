@@ -666,7 +666,8 @@ section.block {
 .story .vis {
   background: var(--mint);
   border-radius: 28px;
-  height: 420px;
+  /* height: 420px; */
+  height: auto;
   display: grid;
   place-items: center
 }

@@ -102,6 +102,31 @@
                                         </div>
                                     </div>
 
+                                    <!-- Mobile Slider Image Upload -->
+                                    <div class="form-group">
+                                        <label>Mobile Slider Image <span class="text-muted font-weight-normal">(Optional)</span></label>
+                                        <Vue3Dropzone :key="mobileDropzoneKey" v-model="mobileFileUpload"
+                                            v-model:previews="mobilePreviews" mode="edit"
+                                            :allowSelectOnPreview="true" :maxFiles="1" />
+
+                                        <div class="mt-2 p-2 bg-light border rounded small text-muted">
+                                            <i class="fas fa-mobile-alt text-primary mr-1"></i>
+                                            Optional image shown on mobile screens (<code>&le; 767px</code>).
+                                            Recommended: 768 × 400px. Falls back to the desktop image if not uploaded.
+                                        </div>
+
+                                        <div v-if="mobilePreviews && mobilePreviews.length && mobilePreviews[0]" class="mt-2 text-center">
+                                            <img :src="mobilePreviews[0]" alt="Mobile Slider Preview" class="img-thumbnail"
+                                                style="max-height: 120px;" />
+                                            <div class="mt-2">
+                                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                                    @click="removeMobileImage">
+                                                    <i class="fas fa-trash-alt mr-1"></i> Remove Mobile Image
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div>
                                         <button type="submit" class="btn btn-success btn-block">
                                             Update
@@ -127,7 +152,7 @@ import "@jaxtheprime/vue3-dropzone/dist/style.css";
 import Multiselect from '@vueform/multiselect';
 import '@vueform/multiselect/themes/default.css';
 import axios from "axios";
-import { onMounted, reactive, ref } from "vue";
+import { onMounted, reactive, ref, watch } from "vue";
 import { useToast } from "@/composables/useToast";
 import { useRoute, useRouter } from "vue-router";
 import { getImageUrl } from "../../../layouts/helpers/helpers";
@@ -137,6 +162,17 @@ const route = useRoute();
 const router = useRouter();
 const fileUpload = ref(null);
 const previews = ref([]);
+const mobileFileUpload = ref(null);
+const mobilePreviews = ref([]);
+const mobileDropzoneKey = ref(0);
+const hadInitialMobileImage = ref(false);
+const removeMobileImageFlag = ref(false);
+
+watch(mobileFileUpload, (files) => {
+    if (files && files.length > 0 && files[0]?.file) {
+        removeMobileImageFlag.value = false;
+    }
+});
 
 const placementOptions = [
     { value: 'banner_section', label: 'Homepage Hero Slider' },
@@ -160,6 +196,7 @@ const form = reactive({
     order: 1,
     enabled: 1,
     image: "",
+    mobile_image: "",
 });
 
 /* Load slide data on mount */
@@ -184,9 +221,26 @@ const getSlider = async () => {
         if (form.image) {
             previews.value = [getImageUrl(form.image)];
         }
+
+        if (form.mobile_image) {
+            mobilePreviews.value = [getImageUrl(form.mobile_image)];
+            hadInitialMobileImage.value = true;
+        } else {
+            mobilePreviews.value = [];
+            hadInitialMobileImage.value = false;
+        }
+        removeMobileImageFlag.value = false;
     } catch (error) {
         toast.error("Failed to fetch slide details");
     }
+};
+
+/* Remove mobile slider image */
+const removeMobileImage = () => {
+    mobileFileUpload.value = null;
+    mobilePreviews.value = [];
+    removeMobileImageFlag.value = true;
+    mobileDropzoneKey.value += 1;
 };
 
 /* Update slide */
@@ -212,13 +266,20 @@ const updateSlide = async () => {
     for (const key in form) {
         if (key === 'keys') {
             form.keys.forEach(k => payload.append('keys[]', k));
-        } else if (key !== "image") {
+        } else if (key !== "image" && key !== "mobile_image" && key !== "remove_mobile_image") {
             payload.append(key, String(form[key] ?? ""));
         }
     }
 
     if (fileUpload.value && fileUpload.value[0]?.file) {
         payload.append("image", fileUpload.value[0].file);
+    }
+
+    const hasNewMobileUpload = mobileFileUpload.value && mobileFileUpload.value.length > 0 && mobileFileUpload.value[0]?.file;
+    if (hasNewMobileUpload) {
+        payload.append("mobile_image", mobileFileUpload.value[0].file);
+    } else if (removeMobileImageFlag.value || (hadInitialMobileImage.value && (!mobilePreviews.value || !mobilePreviews.value[0]))) {
+        payload.append("remove_mobile_image", 1);
     }
 
     try {

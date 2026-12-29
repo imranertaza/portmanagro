@@ -98,8 +98,9 @@ class SliderController extends Controller
             'link'        => 'nullable|string|max:255',
             'button_text' => 'nullable|string|max:100',
             'order'       => 'nullable|integer|min:0',
-            'enabled'     => 'required|in:0,1',
-            'image'       => 'required|image|mimes:jpg,jpeg,png,gif,webp|max:4096',
+            'enabled'      => 'required|in:0,1',
+            'image'        => 'required|image|mimes:jpg,jpeg,png,gif,webp|max:4096',
+            'mobile_image' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:4096',
         ]);
 
         // Process multiselect keys
@@ -122,19 +123,31 @@ class SliderController extends Controller
         }
 
         unset($data['keys']);
+        unset($data['mobile_image']);
         $data['enabled'] = $data['enabled'] ?? 1;
         $data['createdBy'] = Auth::id();
         $data['updatedBy'] = Auth::id();
 
         $slide = Slider::create($data);
 
+        $imageUpdates = [];
+
         if ($request->hasFile('image')) {
             $filename = uniqid('slider_image_') . '.' . $request->file('image')->getClientOriginalExtension();
 
-            $path = $request->file('image')
+            $imageUpdates['image'] = $request->file('image')
                 ->storeAs("sliders/{$slide->id}/images", $filename, 'public');
+        }
 
-            $slide->update(['image' => $path]);
+        if ($request->hasFile('mobile_image')) {
+            $mobileFilename = uniqid('slider_mobile_image_') . '.' . $request->file('mobile_image')->getClientOriginalExtension();
+
+            $imageUpdates['mobile_image'] = $request->file('mobile_image')
+                ->storeAs("sliders/{$slide->id}/images", $mobileFilename, 'public');
+        }
+
+        if (!empty($imageUpdates)) {
+            $slide->update($imageUpdates);
         }
 
         Slider::clearCache();
@@ -164,8 +177,9 @@ class SliderController extends Controller
             'link'        => 'nullable|string|max:255',
             'button_text' => 'nullable|string|max:100',
             'order'       => 'nullable|integer|min:0',
-            'enabled'     => 'required|in:0,1',
-            'image'       => $isImageRequired ? 'required|image|mimes:jpg,jpeg,png,gif,webp|max:4096' : 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:4096',
+            'enabled'      => 'required|in:0,1',
+            'image'        => $isImageRequired ? 'required|image|mimes:jpg,jpeg,png,gif,webp|max:4096' : 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:4096',
+            'mobile_image' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:4096',
         ]);
 
         // Process multiselect keys
@@ -186,6 +200,7 @@ class SliderController extends Controller
         }
 
         unset($data['keys']);
+        unset($data['mobile_image']);
 
         if ($request->remove_image == 1) {
             $request->validate([
@@ -202,6 +217,23 @@ class SliderController extends Controller
 
             $data['image'] = $request->file('image')
                 ->storeAs("sliders/{$slider->id}/images", $filename, 'public');
+        }
+
+        if ($request->hasFile('mobile_image')) {
+            if ($slider->mobile_image && Storage::disk('public')->exists($slider->mobile_image)) {
+                Storage::disk('public')->delete($slider->mobile_image);
+            }
+
+            $mobileFilename = uniqid('slider_mobile_image_') . '.' . $request->file('mobile_image')->getClientOriginalExtension();
+
+            $data['mobile_image'] = $request->file('mobile_image')
+                ->storeAs("sliders/{$slider->id}/images", $mobileFilename, 'public');
+        } elseif ($request->boolean('remove_mobile_image')) {
+            if ($slider->mobile_image && Storage::disk('public')->exists($slider->mobile_image)) {
+                Storage::disk('public')->delete($slider->mobile_image);
+            }
+
+            $data['mobile_image'] = null;
         }
 
         $data['updatedBy'] = Auth::id();
@@ -248,6 +280,10 @@ class SliderController extends Controller
 
         if ($slider->image && Storage::disk('public')->exists($slider->image)) {
             Storage::disk('public')->delete($slider->image);
+        }
+
+        if ($slider->mobile_image && Storage::disk('public')->exists($slider->mobile_image)) {
+            Storage::disk('public')->delete($slider->mobile_image);
         }
 
         $slider->delete();
