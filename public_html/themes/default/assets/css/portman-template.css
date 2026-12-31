@@ -2947,6 +2947,23 @@ body.open .drawer {
   }
 }
 
+@media (max-width: 767px) {
+  .hero-art {
+    flex: 0 0 250px;
+    height: 250px;
+    max-height: 250px;
+  }
+
+  .hero-arrow {
+    top: 125px;
+  }
+
+  .hero-dots {
+    top: calc(250px - 24px);
+    bottom: auto;
+  }
+}
+
 @media (max-width: 600px) {
   .hero-content {
     padding: 16px 48px 40px;
